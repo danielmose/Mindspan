@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindBridge — AI Mental Health Triage Kenya</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<!-- EmailJS for email notifications -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--em:#059669;--em-l:#10b981;--em-g:rgba(5,150,105,.18);--amber:#f59e0b;--dark:#060d14;--surf:#0d1a24;--surf2:#132030;--bdr:rgba(255,255,255,.07);--bdr-e:rgba(5,150,105,.3);--text:#e2e8f0;--mut:#64748b;--white:#fff;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--dark);}::-webkit-scrollbar-thumb{background:var(--em);border-radius:10px;}
+.page{display:none;min-height:100vh;}.page.active{display:block;}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:200;display:flex;justify-content:space-between;align-items:center;padding:1rem 3rem;background:rgba(6,13,20,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--white);cursor:pointer;}.logo span{color:var(--em);}
+.nav-links{display:flex;gap:2rem;align-items:center;}.nav-links a{color:var(--mut);text-decoration:none;font-size:.88rem;font-weight:500;transition:color .2s;cursor:pointer;}.nav-links a:hover,.nav-links a.act{color:var(--white);}
+.nav-auth{display:flex;gap:.8rem;align-items:center;}
+.btn-g{background:none;border:1px solid var(--bdr-e);color:var(--em);padding:.5rem 1.2rem;border-radius:50px;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;}.btn-g:hover{background:var(--em-g);}
+.btn-e{background:var(--em);border:none;color:#fff;padding:.55rem 1.4rem;border-radius:50px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .3s;font-family:'Outfit',sans-serif;box-shadow:0 0 20px rgba(5,150,105,.3);}.btn-e:hover{background:var(--em-l);box-shadow:0 0 30px rgba(5,150,105,.5);}
+.ham{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:.3rem;}.ham span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;}
+.mob-menu{display:none;position:fixed;top:62px;left:0;right:0;z-index:199;background:rgba(6,13,20,.98);border-bottom:1px solid var(--bdr);padding:1.5rem 2rem;flex-direction:column;gap:1.2rem;}.mob-menu.open{display:flex;}.mob-menu a{color:var(--text);text-decoration:none;font-size:1rem;cursor:pointer;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:7rem 2rem 5rem;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(5,150,105,.12) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(245,158,11,.06) 0%,transparent 50%),var(--dark);}
+.hero::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23059669' fill-opacity='0.03'%3E%3Ccircle cx='40' cy='40' r='1'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none;}
+.hero-content{position:relative;z-index:1;max-width:780px;}
+.badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(5,150,105,.1);border:1px solid var(--bdr-e);color:var(--em-l);padding:.45rem 1.1rem;border-radius:50px;font-size:.8rem;font-weight:500;margin-bottom:2rem;animation:fadeDown .6s ease;}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--em-l);animation:pulseAnim 2s infinite;}
+@keyframes pulseAnim{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.3);}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+h1.htitle{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,7vw,5.5rem);font-weight:700;line-height:1.05;margin-bottom:1.5rem;animation:fadeUp .8s ease .2s both;}
+h1.htitle .em{color:var(--em);}h1.htitle .l2{display:block;font-weight:400;font-style:italic;color:var(--mut);font-size:80%;}
+.hero-sub{font-size:1.05rem;color:var(--mut);line-height:1.8;max-width:520px;margin:0 auto 2.5rem;animation:fadeUp .8s ease .4s both;font-weight:300;}
+.hero-acts{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fadeUp .8s ease .6s both;}
+.bxl{padding:1rem 2.2rem;border-radius:50px;font-size:1rem;font-weight:600;cursor:pointer;transition:all .3s;font-family:'Outfit',sans-serif;border:none;}
+.bxl.pri{background:var(--em);color:#fff;box-shadow:0 0 40px rgba(5,150,105,.35);}.bxl.pri:hover{transform:translateY(-3px);box-shadow:0 0 60px rgba(5,150,105,.5);}
+.bxl.sec{background:none;border:1px solid var(--bdr);color:var(--text);}.bxl.sec:hover{border-color:var(--bdr-e);color:var(--em);}
+
+/* STATS */
+.stats-bar{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;padding:2.5rem 2rem;border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);background:var(--surf);}
+.stat{text-align:center;}.stat-n{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:var(--em);}.stat-l{font-size:.8rem;color:var(--mut);margin-top:.2rem;}
+
+/* SECTIONS */
+.sec{padding:5rem 2rem;}.sec.dark{background:var(--surf);}
+.slbl{display:inline-block;color:var(--em);font-size:.78rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:.8rem;}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;margin-bottom:.8rem;}
+.ssub{color:var(--mut);font-size:.95rem;line-height:1.7;max-width:500px;}
+.tc{text-align:center;}.tc .ssub{margin:0 auto;}
+
+/* STEPS */
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;max-width:1000px;margin:3rem auto 0;}
+.step-c{background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:2rem;position:relative;overflow:hidden;transition:all .3s;}.step-c:hover{border-color:var(--bdr-e);transform:translateY(-4px);}
+.step-c::before{content:attr(data-n);position:absolute;top:-10px;right:10px;font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:700;color:rgba(5,150,105,.06);line-height:1;}
+.step-c .sicon{font-size:2rem;margin-bottom:1rem;}.step-c h3{font-size:1rem;font-weight:600;margin-bottom:.5rem;}.step-c p{color:var(--mut);font-size:.85rem;line-height:1.6;}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;max-width:1100px;margin:3rem auto 0;}
+.feat{background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:2rem;transition:all .3s;display:flex;gap:1.2rem;}.feat:hover{border-color:var(--bdr-e);}
+.fi{width:44px;height:44px;border-radius:12px;background:var(--em-g);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.fb h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem;}.fb p{color:var(--mut);font-size:.83rem;line-height:1.6;}
+
+/* PRICING */
+.price-grid{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;max-width:1000px;margin:3rem auto 0;}
+.plan{background:var(--surf);border:1px solid var(--bdr);border-radius:24px;padding:2.2rem;width:290px;position:relative;transition:all .3s;}.plan:hover{transform:translateY(-5px);}
+.plan.feat{border-color:var(--bdr-e);background:linear-gradient(135deg,var(--surf) 0%,rgba(5,150,105,.06) 100%);}
+.pbadge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--em);color:#fff;padding:.35rem 1.1rem;border-radius:50px;font-size:.72rem;font-weight:700;white-space:nowrap;}
+.pname{font-size:.85rem;color:var(--mut);font-weight:500;margin-bottom:.5rem;}
+.pprice{font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:700;line-height:1;}.pprice small{font-size:1rem;font-weight:400;color:var(--mut);}
+.pdesc{color:var(--mut);font-size:.82rem;margin:.6rem 0 1.5rem;line-height:1.5;}
+.pfl{list-style:none;margin-bottom:1.8rem;}.pfl li{display:flex;align-items:center;gap:.7rem;padding:.45rem 0;font-size:.85rem;border-bottom:1px solid var(--bdr);}.pfl li:last-child{border:none;}
+.ck{color:var(--em);}.cx{color:var(--mut);}
+.pbtn{width:100%;padding:.85rem;border-radius:50px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s;font-family:'Outfit',sans-serif;}
+.pbtn.sol{background:var(--em);color:#fff;border:none;}.pbtn.sol:hover{background:var(--em-l);}
+.pbtn.out{background:none;color:var(--em);border:1px solid var(--bdr-e);}.pbtn.out:hover{background:var(--em-g);}
+
+/* TESTIMONIALS */
+.testis{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;max-width:1000px;margin:3rem auto 0;}
+.testi{background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:1.8rem;}
+.tstars{color:var(--amber);margin-bottom:1rem;font-size:.9rem;}
+.ttext{font-size:.88rem;color:var(--text);line-height:1.7;font-style:italic;margin-bottom:1.2rem;}
+.tauthor{display:flex;align-items:center;gap:.8rem;}
+.tavatar{width:36px;height:36px;border-radius:50%;background:var(--em-g);border:1px solid var(--bdr-e);display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.tname{font-size:.85rem;font-weight:600;}.tloc{font-size:.75rem;color:var(--mut);}
+
+/* CTA BAND */
+.cta-band{margin:0 2rem;border-radius:24px;background:linear-gradient(135deg,rgba(5,150,105,.15) 0%,rgba(5,150,105,.05) 100%);border:1px solid var(--bdr-e);padding:4rem 2rem;text-align:center;}
+.cta-band h2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:700;margin-bottom:1rem;}
+.cta-band p{color:var(--mut);margin-bottom:2rem;font-size:.95rem;}
+
+/* ABOUT */
+#about{padding-top:80px;}
+.about-hero{padding:5rem 2rem 4rem;background:radial-gradient(ellipse at top,rgba(5,150,105,.1) 0%,transparent 60%);text-align:center;}
+.about-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4rem);font-weight:700;margin-bottom:1rem;}
+.about-hero p{color:var(--mut);max-width:600px;margin:0 auto;line-height:1.8;}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;max-width:1000px;margin:4rem auto;padding:0 2rem;align-items:center;}
+.aimg{background:var(--surf);border:1px solid var(--bdr-e);border-radius:24px;height:350px;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden;}
+.aimg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 70%,rgba(5,150,105,.15),transparent);}
+.atxt h2{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;margin-bottom:1rem;}
+.atxt p{color:var(--mut);line-height:1.8;margin-bottom:1rem;font-size:.92rem;}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem;max-width:1000px;margin:3rem auto;padding:0 2rem;}
+.val{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:1.5rem;text-align:center;}
+.val .vi{font-size:2rem;margin-bottom:.8rem;}.val h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem;}.val p{color:var(--mut);font-size:.82rem;line-height:1.5;}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;max-width:900px;margin:3rem auto;padding:0 2rem;}
+.tcard{background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:1.8rem;text-align:center;}
+.tavtr{width:64px;height:64px;border-radius:50%;background:var(--em-g);border:2px solid var(--bdr-e);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:1.8rem;}
+.tcard h3{font-size:.95rem;font-weight:600;}.tcard .role{color:var(--em);font-size:.8rem;margin:.3rem 0;}.tcard p{color:var(--mut);font-size:.8rem;line-height:1.5;}
+
+/* FAQ */
+#faq{padding-top:80px;}
+.faq-hero{padding:5rem 2rem 4rem;text-align:center;background:radial-gradient(ellipse at top,rgba(5,150,105,.1) 0%,transparent 60%);}
+.faq-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;margin-bottom:1rem;}
+.faq-hero p{color:var(--mut);max-width:500px;margin:0 auto;}
+.faq-list{max-width:720px;margin:3rem auto;padding:0 2rem 5rem;}
+.faq-item{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;margin-bottom:1rem;overflow:hidden;transition:border-color .2s;}.faq-item.open{border-color:var(--bdr-e);}
+.faq-q{padding:1.3rem 1.5rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:.95rem;font-weight:500;}
+.faq-ic{color:var(--em);font-size:1.2rem;transition:transform .3s;flex-shrink:0;}.faq-item.open .faq-ic{transform:rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;}.faq-item.open .faq-a{max-height:300px;}
+.faq-ai{padding:0 1.5rem 1.3rem;color:var(--mut);font-size:.88rem;line-height:1.8;}
+
+/* CONTACT */
+#contact{padding-top:80px;}
+.con-hero{padding:5rem 2rem 3rem;text-align:center;background:radial-gradient(ellipse at top,rgba(5,150,105,.1) 0%,transparent 60%);}
+.con-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;margin-bottom:1rem;}
+.con-hero p{color:var(--mut);max-width:480px;margin:0 auto;}
+.con-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;max-width:1000px;margin:3rem auto 5rem;padding:0 2rem;}
+.con-info h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;margin-bottom:1.5rem;}
+.ccard{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:1.2rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1rem;}
+.ccard .ci{font-size:1.3rem;}.ccard h4{font-size:.88rem;font-weight:600;}.ccard a,.ccard p{color:var(--mut);font-size:.83rem;text-decoration:none;}.ccard a:hover{color:var(--em);}
+.chours{margin-top:1.5rem;background:var(--em-g);border:1px solid var(--bdr-e);border-radius:16px;padding:1.5rem;}
+.chours h3{font-size:.9rem;font-weight:600;margin-bottom:.8rem;color:var(--em);}.chours p{font-size:.82rem;color:var(--mut);line-height:1.9;}
+.cform{background:var(--surf);border:1px solid var(--bdr);border-radius:24px;padding:2.5rem;}
+.cform h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;margin-bottom:1.5rem;}
+
+/* FORM ELEMENTS */
+.fg{margin-bottom:1rem;}.fg label{display:block;font-size:.82rem;color:var(--mut);margin-bottom:.4rem;font-weight:500;}
+.fg input,.fg select,.fg textarea{width:100%;padding:.85rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:12px;color:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;transition:border .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--bdr-e);background:rgba(5,150,105,.04);}
+.fg select option{background:#0d1a24;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.fsub{width:100%;padding:1rem;background:var(--em);color:#fff;border:none;border-radius:50px;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .3s;font-family:'Outfit',sans-serif;margin-top:.5rem;}.fsub:hover{background:var(--em-l);}
+
+/* PAYMENT MODAL */
+.pay-modal{background:var(--surf);border:1px solid var(--bdr-e);border-radius:24px;padding:2.5rem;width:100%;max-width:460px;position:relative;text-align:center;}
+.pay-modal h2{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;margin-bottom:.4rem;}
+.pay-modal .psub{color:var(--mut);font-size:.85rem;margin-bottom:1.8rem;}
+.pay-steps{text-align:left;margin-bottom:1.5rem;}
+.pay-step{display:flex;gap:1rem;align-items:flex-start;padding:.9rem;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:14px;margin-bottom:.7rem;}
+.pay-step-n{width:28px;height:28px;border-radius:50%;background:var(--em);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;margin-top:.1rem;}
+.pay-step-t{font-size:.88rem;font-weight:600;margin-bottom:.2rem;}
+.pay-step-d{font-size:.8rem;color:var(--mut);line-height:1.5;}
+.pay-highlight{background:var(--em-g);border:1px solid var(--bdr-e);border-radius:14px;padding:1.2rem;margin-bottom:1.5rem;}
+.pay-highlight .ph-label{font-size:.75rem;color:var(--em);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:.3rem;}
+.pay-highlight .ph-number{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;color:var(--white);}
+.pay-highlight .ph-amount{font-size:.85rem;color:var(--mut);margin-top:.2rem;}
+.pay-input-row{display:flex;flex-direction:column;gap:.8rem;margin-bottom:1.2rem;}
+.pay-input-row input{width:100%;padding:.85rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:12px;color:var(--white);font-family:'Outfit',sans-serif;font-size:.9rem;text-align:center;letter-spacing:1px;}
+.pay-input-row input:focus{outline:none;border-color:var(--bdr-e);}
+.pay-confirm-btn{width:100%;padding:1rem;background:var(--em);color:#fff;border:none;border-radius:50px;font-size:.95rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .3s;}.pay-confirm-btn:hover{background:var(--em-l);}
+.pay-success{display:none;text-align:center;padding:1rem 0;}
+.pay-success .ps-icon{font-size:3.5rem;margin-bottom:1rem;}
+.pay-success h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin-bottom:.5rem;}
+.pay-success p{color:var(--mut);font-size:.85rem;line-height:1.7;}
+.plan-badge{display:inline-block;background:var(--em-g);border:1px solid var(--bdr-e);color:var(--em-l);padding:.3rem .9rem;border-radius:50px;font-size:.75rem;font-weight:600;margin-bottom:1rem;}
+
+/* REGISTRATION MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surf);border:1px solid var(--bdr-e);border-radius:24px;padding:2.5rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;position:relative;}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;margin-bottom:.4rem;}
+.modal p.msub{color:var(--mut);font-size:.85rem;margin-bottom:1.8rem;}
+.modal-close{position:absolute;top:1.2rem;right:1.5rem;background:none;border:none;color:var(--mut);font-size:1.4rem;cursor:pointer;padding:.3rem;}
+.modal-close:hover{color:var(--white);}
+.success-state{text-align:center;padding:2rem 0;}
+.success-state .si{font-size:3rem;margin-bottom:1rem;}
+.success-state h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin-bottom:.5rem;}
+.success-state p{color:var(--mut);font-size:.88rem;line-height:1.7;}
+
+/* DASHBOARD */
+#dashboard{padding-top:70px;min-height:100vh;}
+.dlayout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 70px);}
+.sidebar{background:var(--surf);border-right:1px solid var(--bdr);padding:1.5rem;display:flex;flex-direction:column;gap:.3rem;position:sticky;top:70px;height:calc(100vh - 70px);overflow-y:auto;}
+.sh{font-size:.72rem;font-weight:600;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;padding:.5rem 1rem;margin-bottom:.3rem;}
+.sl{display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem;border-radius:12px;cursor:pointer;transition:all .2s;font-size:.88rem;font-weight:500;color:var(--mut);border:none;background:none;width:100%;text-align:left;font-family:'Outfit',sans-serif;}
+.sl:hover{background:rgba(255,255,255,.04);color:var(--text);}.sl.act{background:var(--em-g);color:var(--em-l);}
+.sdiv{height:1px;background:var(--bdr);margin:.5rem 0;}
+.dmain{padding:2rem;overflow-y:auto;}
+.dh{margin-bottom:2rem;}.dh h1{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;}.dh p{color:var(--mut);font-size:.88rem;margin-top:.3rem;}
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.2rem;margin-bottom:2rem;}
+.dc{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:1.5rem;}.dc.hl{border-color:var(--bdr-e);background:linear-gradient(135deg,var(--surf),rgba(5,150,105,.06));}
+.dc-ic{font-size:1.5rem;margin-bottom:.8rem;}.dc-v{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--em);}.dc-l{font-size:.78rem;color:var(--mut);margin-top:.2rem;}
+.dsec{background:var(--surf);border:1px solid var(--bdr);border-radius:20px;padding:1.8rem;margin-bottom:1.5rem;}
+.dsec h2{font-size:1rem;font-weight:600;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+.pbar-w{margin:.8rem 0;}.pbar-l{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.4rem;}.pbar-l span:last-child{color:var(--em);}
+.pbar{height:6px;background:rgba(255,255,255,.06);border-radius:50px;overflow:hidden;}.pbar-f{height:100%;background:linear-gradient(90deg,var(--em),var(--em-l));border-radius:50px;transition:width 1s ease;}
+.mood-sel{display:flex;gap:.8rem;flex-wrap:wrap;}
+.mood-btn{padding:.6rem 1.2rem;border-radius:50px;border:1px solid var(--bdr);background:none;color:var(--mut);cursor:pointer;font-size:.85rem;transition:all .2s;font-family:'Outfit',sans-serif;}
+.mood-btn:hover,.mood-btn.sel{background:var(--em-g);border-color:var(--bdr-e);color:var(--em-l);}
+.mood-log{margin-top:1rem;}.mood-log textarea{width:100%;padding:.8rem 1rem;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;resize:none;height:80px;}.mood-log textarea:focus{outline:none;border-color:var(--bdr-e);}
+.mood-save{margin-top:.8rem;padding:.6rem 1.5rem;background:var(--em);color:#fff;border:none;border-radius:50px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;}
+.res-list{display:flex;flex-direction:column;gap:.8rem;}
+.res-item{display:flex;align-items:center;gap:1rem;padding:1rem;background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:12px;cursor:pointer;transition:border-color .2s;}.res-item:hover{border-color:var(--bdr-e);}
+.ri{font-size:1.3rem;width:36px;height:36px;background:var(--em-g);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rt{font-size:.88rem;font-weight:500;}.rd{font-size:.78rem;color:var(--mut);}
+.plan-row{background:var(--em-g);border:1px solid var(--bdr-e);border-radius:16px;padding:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.plan-row h3{font-size:1rem;font-weight:600;margin-bottom:.3rem;}.plan-row p{color:var(--mut);font-size:.82rem;}
+.pup{padding:.6rem 1.4rem;background:var(--em);color:#fff;border:none;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;}
+
+/* AI CHAT */
+.chat-con{height:calc(100vh - 170px);display:flex;flex-direction:column;}
+.ctop{display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;background:var(--surf);border:1px solid var(--bdr);border-radius:20px 20px 0 0;}
+.cav{width:48px;height:48px;background:linear-gradient(135deg,var(--em),var(--em-l));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--bdr-e);box-shadow:0 0 16px rgba(5,150,105,.4);animation:avatarPulse 3s ease-in-out infinite;}
+@keyframes avatarPulse{0%,100%{box-shadow:0 0 16px rgba(5,150,105,.4);}50%{box-shadow:0 0 30px rgba(5,150,105,.8);}}
+.ctop-i h3{font-size:1rem;font-weight:700;background:linear-gradient(90deg,var(--white),var(--em-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.3px;}
+.ctop-i h3 .ai-tag{font-size:.7rem;font-weight:600;background:var(--em);-webkit-text-fill-color:#fff;color:#fff;padding:.15rem .5rem;border-radius:50px;margin-left:.4rem;vertical-align:middle;animation:badgePop .5s ease;}
+@keyframes badgePop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.ctop-i p{font-size:.75rem;color:var(--em);display:flex;align-items:center;gap:.4rem;}
+.typing-name{display:inline-block;overflow:hidden;white-space:nowrap;border-right:2px solid var(--em);animation:typeName 2s steps(14,end) forwards, blinkCursor 0.75s step-end 2s infinite;}
+@keyframes typeName{from{width:0;}to{width:100%;}}
+@keyframes blinkCursor{0%,100%{border-color:var(--em);}50%{border-color:transparent;}}
+.odot{width:9px;height:9px;border-radius:50%;background:#22c55e;margin-left:auto;box-shadow:0 0 6px #22c55e;animation:liveDot 1.5s ease-in-out infinite;}
+@keyframes liveDot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.4);}}
+.cmsgs{flex:1;overflow-y:auto;padding:1.5rem;background:rgba(13,26,36,.5);border-left:1px solid var(--bdr);border-right:1px solid var(--bdr);display:flex;flex-direction:column;gap:1rem;}
+.msg{max-width:78%;animation:msgIn .3s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.msg.ai{align-self:flex-start;}
+.msg.user{align-self:flex-end;}
+.bbl{padding:.9rem 1.2rem;border-radius:18px;font-size:.88rem;line-height:1.7;}
+.msg.ai .bbl{background:var(--surf2);border:1px solid var(--bdr);border-bottom-left-radius:4px;color:var(--text);}
+.msg.user .bbl{background:var(--em);color:#fff;border-bottom-right-radius:4px;}
+.msg-time{font-size:.7rem;color:var(--mut);margin-top:.3rem;padding:0 .3rem;}
+.msg.user .msg-time{text-align:right;}
+.cinput{display:flex;gap:.8rem;padding:1rem 1.2rem;background:var(--surf);border:1px solid var(--bdr);border-top:none;border-radius:0 0 20px 20px;align-items:flex-end;}
+.cinput textarea{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;padding:.8rem 1rem;resize:none;height:46px;max-height:120px;line-height:1.5;}.cinput textarea:focus{outline:none;border-color:var(--bdr-e);}
+.csend{width:44px;height:44px;background:var(--em);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}.csend:hover{background:var(--em-l);transform:scale(1.05);}
+.csend svg{width:18px;height:18px;fill:white;}
+.typing{display:none;align-self:flex-start;}.typing.show{display:flex;}
+.typing .bbl{display:flex;gap:.3rem;align-items:center;padding:.9rem 1.2rem;}
+.tdot{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:typeDot 1.4s infinite;}.tdot:nth-child(2){animation-delay:.2s;}.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes typeDot{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-6px);opacity:1;}}
+.chat-disclaimer{font-size:.72rem;color:var(--mut);text-align:center;padding:.5rem;border-top:1px solid var(--bdr);}
+
+/* ADMIN PANEL */
+.admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);backdrop-filter:blur(20px);z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;padding:1rem;}
+.admin-overlay.open{display:flex;}
+.admin-login-box{background:var(--surf);border:1px solid rgba(239,68,68,.3);border-radius:24px;padding:2.5rem;width:100%;max-width:400px;text-align:center;}
+.admin-login-box .al-icon{font-size:3rem;margin-bottom:1rem;}
+.admin-login-box h2{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;margin-bottom:.3rem;color:#f87171;}
+.admin-login-box p{color:var(--mut);font-size:.82rem;margin-bottom:1.5rem;}
+.admin-login-box input{width:100%;padding:.85rem 1rem;background:rgba(255,255,255,.04);border:1px solid rgba(239,68,68,.2);border-radius:12px;color:var(--white);font-family:'Outfit',sans-serif;font-size:.95rem;text-align:center;letter-spacing:2px;margin-bottom:1rem;}
+.admin-login-box input:focus{outline:none;border-color:rgba(239,68,68,.5);}
+.admin-login-btn{width:100%;padding:.9rem;background:#dc2626;color:#fff;border:none;border-radius:50px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .3s;}
+.admin-login-btn:hover{background:#ef4444;}
+.admin-close-btn{position:absolute;top:1.5rem;right:1.5rem;background:rgba(255,255,255,.08);border:none;color:var(--text);font-size:1.1rem;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.admin-panel{background:var(--dark);border-radius:20px;width:100%;max-width:1000px;max-height:90vh;overflow-y:auto;display:none;padding:2rem;}
+.admin-panel.open{display:block;}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid rgba(239,68,68,.2);}
+.admin-header h1{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#f87171;}
+.admin-header p{font-size:.8rem;color:var(--mut);}
+.admin-badge{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:.3rem .8rem;border-radius:50px;font-size:.72rem;font-weight:700;letter-spacing:1px;}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem;}
+.admin-stat{background:var(--surf);border:1px solid var(--bdr);border-radius:16px;padding:1.2rem;text-align:center;}
+.admin-stat .asn{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#f87171;}
+.admin-stat .asl{font-size:.75rem;color:var(--mut);margin-top:.2rem;}
+.admin-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.admin-tab{padding:.5rem 1.2rem;border-radius:50px;border:1px solid var(--bdr);background:none;color:var(--mut);cursor:pointer;font-size:.82rem;font-family:'Outfit',sans-serif;transition:all .2s;}
+.admin-tab.act{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#f87171;}
+.admin-section{display:none;}.admin-section.act{display:block;}
+.admin-table{width:100%;border-collapse:collapse;}
+.admin-table th{text-align:left;padding:.7rem 1rem;font-size:.75rem;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bdr);text-transform:uppercase;letter-spacing:1px;}
+.admin-table td{padding:.8rem 1rem;font-size:.83rem;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;}
+.admin-table tr:hover td{background:rgba(255,255,255,.02);}
+.status-badge{display:inline-block;padding:.2rem .6rem;border-radius:50px;font-size:.72rem;font-weight:600;}
+.status-badge.new{background:rgba(5,150,105,.15);color:var(--em-l);}
+.status-badge.paid{background:rgba(245,158,11,.15);color:#fbbf24;}
+.status-badge.active{background:rgba(59,130,246,.15);color:#60a5fa;}
+.admin-logout{padding:.5rem 1.2rem;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#f87171;border-radius:50px;font-size:.82rem;cursor:pointer;font-family:'Outfit',sans-serif;}
+.no-data{text-align:center;color:var(--mut);padding:2rem;font-size:.88rem;}
+
+/* LOGIN MODAL */
+.auth-tabs{display:flex;gap:0;margin-bottom:1.8rem;background:rgba(255,255,255,.04);border-radius:12px;padding:.3rem;}
+.auth-tab{flex:1;padding:.6rem;border:none;background:none;color:var(--mut);font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;border-radius:9px;transition:all .2s;}
+.auth-tab.act{background:var(--em);color:#fff;box-shadow:0 2px 10px rgba(5,150,105,.3);}
+.auth-form{display:none;}.auth-form.act{display:block;}
+.forgot-link{font-size:.78rem;color:var(--em);cursor:pointer;text-align:right;margin-top:-.5rem;margin-bottom:1rem;display:block;}
+.forgot-link:hover{text-decoration:underline;}
+.divider{display:flex;align-items:center;gap:1rem;margin:1.2rem 0;color:var(--mut);font-size:.78rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.user-greeting{display:none;align-items:center;gap:.6rem;cursor:pointer;}
+.user-greeting.show{display:flex;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--em-g);border:1px solid var(--bdr-e);display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.user-name{font-size:.85rem;font-weight:500;color:var(--text);}
+.logout-btn{font-size:.75rem;color:var(--mut);background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;padding:.2rem .5rem;}
+.logout-btn:hover{color:var(--em);}
+
+/* VOICE & MEMORY */
+.cvoice{width:44px;height:44px;background:rgba(255,255,255,.06);border:1px solid var(--bdr);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;font-size:1.1rem;}
+.cvoice:hover{border-color:var(--bdr-e);background:var(--em-g);}
+.cvoice.listening{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5);animation:voicePulse .8s ease-in-out infinite;}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4);}50%{box-shadow:0 0 0 10px rgba(239,68,68,0);}}
+.cmemory{font-size:.72rem;color:var(--em);background:var(--em-g);border:1px solid var(--bdr-e);border-radius:50px;padding:.25rem .7rem;margin-left:.5rem;display:none;}
+.cmemory.show{display:inline-block;}
+.chat-toolbar{display:flex;align-items:center;gap:.6rem;padding:.5rem 1.5rem;background:var(--surf);border-left:1px solid var(--bdr);border-right:1px solid var(--bdr);border-top:1px solid var(--bdr);}
+.chat-toolbar button{background:none;border:none;color:var(--mut);font-size:.75rem;cursor:pointer;padding:.3rem .6rem;border-radius:6px;font-family:'Outfit',sans-serif;transition:all .2s;}
+.chat-toolbar button:hover{color:var(--em);background:var(--em-g);}
+.mood-chip{display:inline-flex;align-items:center;gap:.3rem;background:var(--em-g);border:1px solid var(--bdr-e);border-radius:50px;padding:.2rem .7rem;font-size:.72rem;color:var(--em-l);margin-left:.5rem;}
+
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surf);border:1px solid var(--bdr-e);border-radius:16px;padding:1rem 1.5rem;display:flex;align-items:center;gap:.8rem;z-index:999;transform:translateY(100px);opacity:0;transition:all .4s ease;max-width:340px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast .ti{font-size:1.3rem;flex-shrink:0;}.toast .tt{font-size:.85rem;line-height:1.5;}
+.toast.err{border-color:rgba(239,68,68,.4);}
+
+/* VOICE STATUS BANNER */
+.voice-status{display:none;align-items:center;gap:.6rem;padding:.4rem 1rem;background:rgba(239,68,68,.1);border-top:1px solid rgba(239,68,68,.2);font-size:.78rem;color:#f87171;}
+.voice-status.show{display:flex;}
+.voice-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:voicePulse .8s ease-in-out infinite;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}.nav-links,.nav-auth{display:none;}.ham{display:flex;}
+  .about-grid{grid-template-columns:1fr;}.con-grid{grid-template-columns:1fr;}
+  .dlayout{grid-template-columns:1fr;}.sidebar{display:none;}
+  .frow{grid-template-columns:1fr;}
+  .chat-con{height:calc(100vh - 140px);}
+}
+
+/* SETUP NOTICE */
+.setup-notice{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:16px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;font-size:.83rem;color:#fbbf24;line-height:1.6;}
+.setup-notice strong{display:block;margin-bottom:.3rem;}
+.setup-notice code{background:rgba(0,0,0,.3);padding:.15rem .4rem;border-radius:4px;font-size:.8rem;}
+
+/* AI CHAT DIRECT BUTTON */
+.bxl.ai-chat-btn{background:linear-gradient(135deg,#0f766e,#059669);color:#fff;border:1px solid rgba(16,185,129,.5);box-shadow:0 0 30px rgba(5,150,105,.4);animation:aiGlow 2.5s ease-in-out infinite;}
+@keyframes aiGlow{0%,100%{box-shadow:0 0 30px rgba(5,150,105,.4);}50%{box-shadow:0 0 55px rgba(5,150,105,.7),0 0 80px rgba(5,150,105,.2);}}
+.bxl.ai-chat-btn:hover{transform:translateY(-3px);box-shadow:0 0 60px rgba(5,150,105,.8);}
+
+/* FLOATING AI CHAT WIDGET */
+.ai-widget-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem;}
+.ai-widget-overlay.open{display:flex;}
+.ai-widget{background:var(--surf);border:1px solid var(--bdr-e);border-radius:24px;width:100%;max-width:520px;height:80vh;max-height:680px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 60px rgba(5,150,105,.25);}
+.ai-widget-top{display:flex;align-items:center;gap:1rem;padding:1.2rem 1.5rem;background:linear-gradient(135deg,rgba(5,150,105,.15),rgba(5,150,105,.05));border-bottom:1px solid var(--bdr-e);flex-shrink:0;}
+.ai-widget-av{width:46px;height:46px;background:linear-gradient(135deg,var(--em),var(--em-l));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--bdr-e);box-shadow:0 0 16px rgba(5,150,105,.5);animation:avatarPulse 3s ease-in-out infinite;flex-shrink:0;}
+.ai-widget-info h3{font-size:1rem;font-weight:700;color:var(--white);}
+.ai-widget-info p{font-size:.75rem;color:var(--em);display:flex;align-items:center;gap:.4rem;}
+.ai-widget-close{margin-left:auto;background:rgba(255,255,255,.06);border:1px solid var(--bdr);color:var(--mut);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.ai-widget-close:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:#f87171;}
+.ai-widget-msgs{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem;background:rgba(6,13,20,.5);}
+.ai-widget-msgs::-webkit-scrollbar{width:4px;}
+.ai-widget-msgs::-webkit-scrollbar-thumb{background:var(--em);border-radius:10px;}
+.ai-widget-input{display:flex;gap:.7rem;padding:1rem;background:var(--surf);border-top:1px solid var(--bdr);flex-shrink:0;align-items:flex-end;}
+.ai-widget-input textarea{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--bdr);border-radius:14px;color:var(--text);font-family:'Outfit',system-ui,sans-serif;font-size:.88rem;padding:.75rem 1rem;resize:none;height:44px;max-height:100px;line-height:1.5;transition:border .2s;}
+.ai-widget-input textarea:focus{outline:none;border-color:var(--bdr-e);}
+.ai-widget-send{width:42px;height:42px;background:var(--em);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.ai-widget-send:hover{background:var(--em-l);transform:scale(1.08);}
+.ai-widget-send svg{width:17px;height:17px;fill:white;}
+.ai-widget-disclaimer{font-size:.7rem;color:var(--mut);text-align:center;padding:.5rem 1rem;border-top:1px solid var(--bdr);background:var(--surf);flex-shrink:0;}
+.wmsg{max-width:82%;animation:msgIn .3s ease;}
+.wmsg.ai{align-self:flex-start;}
+.wmsg.user{align-self:flex-end;}
+.wbbl{padding:.85rem 1.1rem;border-radius:18px;font-size:.88rem;line-height:1.7;}
+.wmsg.ai .wbbl{background:var(--surf2);border:1px solid var(--bdr);border-bottom-left-radius:4px;color:var(--text);}
+.wmsg.user .wbbl{background:var(--em);color:#fff;border-bottom-right-radius:4px;}
+.wmsg-time{font-size:.68rem;color:var(--mut);margin-top:.25rem;padding:0 .3rem;}
+.wmsg.user .wmsg-time{text-align:right;}
+.wtyping{display:none;align-self:flex-start;}.wtyping.show{display:flex;}
+.wtyping .wbbl{display:flex;gap:.3rem;align-items:center;}
+
+/* MIC BUTTON */
+.ai-widget-mic{width:42px;height:42px;background:rgba(255,255,255,.06);border:1px solid var(--bdr);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .3s;font-size:1.1rem;color:var(--mut);}
+.ai-widget-mic:hover{border-color:var(--bdr-e);background:var(--em-g);color:var(--em-l);}
+.ai-widget-mic.listening{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5);color:#ef4444;animation:micPulse .8s ease-in-out infinite;}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4);}50%{box-shadow:0 0 0 10px rgba(239,68,68,0);}}
+
+/* VOICE STATUS BAR */
+.ai-voice-bar{display:none;align-items:center;gap:.6rem;padding:.4rem 1.2rem;background:rgba(239,68,68,.08);border-top:1px solid rgba(239,68,68,.15);font-size:.75rem;color:#f87171;flex-shrink:0;}
+.ai-voice-bar.show{display:flex;}
+.ai-voice-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:micPulse .8s ease-in-out infinite;flex-shrink:0;}
+
+/* SPEAKER TOGGLE */
+.ai-speaker-btn{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--mut);padding:.2rem .4rem;border-radius:6px;transition:all .2s;line-height:1;}
+.ai-speaker-btn:hover{color:var(--em-l);}
+.ai-speaker-btn.speaking{color:var(--em-l);animation:speakPulse 1s ease-in-out infinite;}
+@keyframes speakPulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* MIC WAVE ANIMATION on avatar when speaking */
+.ai-widget-av.speaking{animation:avatarPulse 1s ease-in-out infinite, speakGlow .5s ease-in-out infinite alternate;}
+@keyframes speakGlow{from{box-shadow:0 0 16px rgba(5,150,105,.5);}to{box-shadow:0 0 40px rgba(5,150,105,1),0 0 60px rgba(5,150,105,.4);}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="showPage('home')">Mind<span>Bridge</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('home')" class="act" id="nav-home">Home</a>
+    <a onclick="openAIChatDirect()" id="nav-chat" style="color:var(--em-l);font-weight:600">🤖 AI Chat</a>
+    <a onclick="showPage('about')" id="nav-about">About</a>
+    <a onclick="showPage('faq')" id="nav-faq">FAQ</a>
+    <a onclick="showPage('contact')" id="nav-contact">Contact</a>
+  </div>
+  <div class="nav-auth" id="navAuth">
+    <button class="btn-g" id="navLoginBtn" onclick="openLoginModal('login')">Login</button>
+    <button class="btn-e" id="navRegisterBtn" onclick="openLoginModal('register')">Get Started</button>
+    <div class="user-greeting" id="userGreeting">
+      <div class="user-avatar">😊</div>
+      <span class="user-name" id="greetingName">Hi!</span>
+      <button class="logout-btn" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+  <button class="ham" onclick="toggleMob()"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mob-menu" id="mobMenu">
+  <a onclick="showPage('home');toggleMob()">Home</a>
+  <a onclick="openAIChatDirect();toggleMob()" style="color:var(--em-l);font-weight:600">🤖 AI Chat</a>
+  <a onclick="showPage('about');toggleMob()">About</a>
+  <a onclick="showPage('faq');toggleMob()">FAQ</a>
+  <a onclick="showPage('contact');toggleMob()">Contact</a>
+  <a onclick="openLoginModal('login');toggleMob()">Login</a>
+  <a onclick="openLoginModal('register');toggleMob()">Get Started Free</a>
+</div>
+
+<!-- AUTH MODAL (Login + Register) -->
+<div class="modal-overlay" id="regModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <!-- Auth Tabs -->
+    <div class="auth-tabs">
+      <button class="auth-tab act" id="tabLogin" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form act" id="loginForm">
+      <h2>Welcome Back</h2>
+      <p class="msub">Login to access your MindBridge dashboard.</p>
+      <div class="fg"><label>Email Address *</label><input type="email" id="login-email" placeholder="you@example.com"></div>
+      <div class="fg"><label>Password *</label><input type="password" id="login-password" placeholder="Enter your password"></div>
+      <span class="forgot-link" onclick="showForgotPassword()">Forgot password?</span>
+      <button class="fsub" id="loginBtn" onclick="loginUser()">Login to My Account →</button>
+      <div class="divider">or</div>
+      <p style="text-align:center;font-size:.85rem;color:var(--mut)">Don't have an account? <span style="color:var(--em);cursor:pointer;font-weight:600" onclick="switchTab('register')">Register free</span></p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="auth-form" id="registerForm">
+      <h2>Join MindBridge</h2>
+      <p class="msub">Get personalised mental health support. Your data stays private and secure.</p>
+      <div class="fg frow">
+        <div class="fg" style="margin:0"><label>First Name *</label><input type="text" id="reg-fname" placeholder="Amina"></div>
+        <div class="fg" style="margin:0"><label>Last Name *</label><input type="text" id="reg-lname" placeholder="Ochieng"></div>
+      </div>
+      <div class="fg" style="margin-top:1rem"><label>Email Address *</label><input type="email" id="reg-email" placeholder="amina@example.com"></div>
+      <div class="fg"><label>Phone / WhatsApp *</label><input type="tel" id="reg-phone" placeholder="+254 712 345 678"></div>
+      <div class="fg"><label>Create Password *</label><input type="password" id="reg-password" placeholder="Min. 6 characters"></div>
+      <div class="fg"><label>Confirm Password *</label><input type="password" id="reg-confirm-password" placeholder="Repeat password"></div>
+      <div class="fg"><label>County / Location</label><input type="text" id="reg-location" placeholder="Nairobi"></div>
+      <div class="fg"><label>Primary Concern</label>
+        <select id="reg-concern">
+          <option value="">Select a concern…</option>
+          <option>Anxiety or stress</option>
+          <option>Depression or low mood</option>
+          <option>Grief or loss</option>
+          <option>Relationship challenges</option>
+          <option>Work or academic pressure</option>
+          <option>Trauma or PTSD</option>
+          <option>Substance use</option>
+          <option>Other / Not sure</option>
+        </select>
+      </div>
+      <div class="fg"><label>How did you hear about us?</label>
+        <select id="reg-source">
+          <option value="">Select…</option>
+          <option>Social media</option>
+          <option>Friend / family</option>
+          <option>Search engine</option>
+          <option>Healthcare provider</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <button class="fsub" id="regSubmitBtn" onclick="submitRegistration()">Create My Account →</button>
+      <div class="divider">or</div>
+      <p style="text-align:center;font-size:.85rem;color:var(--mut)">Already have an account? <span style="color:var(--em);cursor:pointer;font-weight:600" onclick="switchTab('login')">Login here</span></p>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div id="regSuccess" class="success-state" style="display:none"></div>
+
+    <!-- FORGOT PASSWORD STATE -->
+    <div id="forgotForm" style="display:none">
+      <h2>Reset Password</h2>
+      <p class="msub">Enter your email and we'll send you a reset link.</p>
+      <div class="fg"><label>Email Address *</label><input type="email" id="forgot-email" placeholder="you@example.com"></div>
+      <button class="fsub" onclick="resetPassword()">Send Reset Link →</button>
+      <p style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--mut);cursor:pointer" onclick="showLoginFromForgot()">← Back to Login</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="ti">✅</span><span class="tt" id="toastMsg">Done!</span></div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="home">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="badge" style="cursor:pointer" onclick="openAIChatDirect()"><span class="pulse"></span> 🤖 AI Chat is LIVE — Click to try now</div>
+      <h1 class="htitle">Mental health support<br><span class="em">that speaks</span><span class="l2">your language, your community</span></h1>
+      <p class="hero-sub">AI-powered triage and peer support for Kenyans — available 24/7 in English and Swahili. Real help, when you need it most.</p>
+      <div class="hero-acts">
+        <button class="bxl pri" onclick="openLoginModal('register')">Start for Free →</button>
+        <button class="bxl ai-chat-btn" onclick="openAIChatDirect()">🤖 Chat with AI Now</button>
+        <button class="bxl sec" onclick="showPage('about')">Learn More</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-n">12,400+</div><div class="stat-l">People supported</div></div>
+    <div class="stat"><div class="stat-n">47</div><div class="stat-l">Counties reached</div></div>
+    <div class="stat"><div class="stat-n">24/7</div><div class="stat-l">AI availability</div></div>
+    <div class="stat"><div class="stat-n">92%</div><div class="stat-l">Satisfaction rate</div></div>
+  </div>
+
+  <section class="sec tc">
+    <span class="slbl">How it works</span>
+    <h2 class="stitle">Support in four simple steps</h2>
+    <p class="ssub">From sign-up to personalised care in minutes — no waiting rooms, no stigma.</p>
+    <div class="steps-grid">
+      <div class="step-c" data-n="1"><div class="sicon">📝</div><h3>Register</h3><p>Create a free account in under 2 minutes. No medical history required to start.</p></div>
+      <div class="step-c" data-n="2"><div class="sicon">🤖</div><h3>AI Triage</h3><p>Our AI asks gentle questions to understand your needs and immediate risk level.</p></div>
+      <div class="step-c" data-n="3"><div class="sicon">📋</div><h3>Personalised Plan</h3><p>Receive resources, coping tools, and a care pathway matched to your situation.</p></div>
+      <div class="step-c" data-n="4"><div class="sicon">🌿</div><h3>Ongoing Support</h3><p>Track your mood, access crisis lines, and connect to professionals when ready.</p></div>
+    </div>
+  </section>
+
+  <section class="sec dark">
+    <div style="max-width:1100px;margin:0 auto;">
+      <span class="slbl">Features</span>
+      <h2 class="stitle">Everything you need to feel better</h2>
+      <div class="feat-grid">
+        <div class="feat"><div class="fi">🧠</div><div class="fb"><h3>AI Mental Health Chat</h3><p>Powered by Gemini AI — compassionate, evidence-based responses in real time, available in English and Swahili.</p></div></div>
+        <div class="feat"><div class="fi">🛡️</div><div class="fb"><h3>Crisis Detection</h3><p>Automatically identifies high-risk situations and surfaces emergency contacts and crisis lines instantly.</p></div></div>
+        <div class="feat"><div class="fi">📊</div><div class="fb"><h3>Mood Tracking</h3><p>Daily check-ins that help you and your care team spot patterns and triggers over time.</p></div></div>
+        <div class="feat"><div class="fi">🔒</div><div class="fb"><h3>Private &amp; Secure</h3><p>End-to-end encrypted. We never share your data. GDPR-aligned practices adopted for local compliance.</p></div></div>
+        <div class="feat"><div class="fi">📱</div><div class="fb"><h3>WhatsApp Integration</h3><p>Receive check-ins, reminders, and resources directly in WhatsApp — no app download needed.</p></div></div>
+        <div class="feat"><div class="fi">👩‍⚕️</div><div class="fb"><h3>Professional Referrals</h3><p>Seamless referrals to licensed Kenyan therapists and psychiatrists when escalation is needed.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="sec" style="padding-top:0">
+    <div style="max-width:900px;margin:0 auto;background:linear-gradient(135deg,rgba(5,150,105,.12),rgba(5,150,105,.04));border:1px solid var(--bdr-e);border-radius:24px;padding:3rem 2rem;text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(5,150,105,.15),transparent);border-radius:50%;pointer-events:none"></div>
+      <span class="slbl">Try It Now — Free</span>
+      <h2 class="stitle" style="margin-bottom:.8rem">Talk to Daniel Mose AI</h2>
+      <p class="ssub" style="margin:0 auto 2rem;max-width:480px">Our AI mental health assistant is available right now — no account needed. Ask anything in English or Swahili.</p>
+      <button class="bxl ai-chat-btn" style="font-size:1.05rem;padding:1.1rem 2.8rem" onclick="openAIChatDirect()">🤖 Start AI Chat — It's Free</button>
+      <div style="display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;margin-top:2rem">
+        <span style="font-size:.82rem;color:var(--mut)">✓ Available 24/7</span>
+        <span style="font-size:.82rem;color:var(--mut)">✓ English &amp; Swahili</span>
+        <span style="font-size:.82rem;color:var(--mut)">✓ 100% Private</span>
+        <span style="font-size:.82rem;color:var(--mut)">✓ No account needed</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec tc">
+    <span class="slbl">Pricing</span>
+    <h2 class="stitle">Simple, transparent plans</h2>
+    <p class="ssub">Start free. Upgrade when you're ready. Cancel anytime.</p>
+    <div class="price-grid">
+      <div class="plan">
+        <div class="pname">Starter</div>
+        <div class="pprice">Free<small>/mo</small></div>
+        <p class="pdesc">Perfect for getting started with mental wellness.</p>
+        <ul class="pfl">
+          <li><span class="ck">✓</span> AI chat (20 messages/day)</li>
+          <li><span class="ck">✓</span> Mood tracking</li>
+          <li><span class="ck">✓</span> Crisis resources</li>
+          <li><span class="cx">–</span> WhatsApp integration</li>
+          <li><span class="cx">–</span> Professional referrals</li>
+        </ul>
+        <button class="pbtn out" onclick="openLoginModal('register')">Get Started Free</button>
+      </div>
+      <div class="plan feat">
+        <div class="pbadge">⭐ Most Popular</div>
+        <div class="pname">Care</div>
+        <div class="pprice">KSh 500<small>/mo</small></div>
+        <p class="pdesc">Full support for individuals committed to their wellbeing.</p>
+        <ul class="pfl">
+          <li><span class="ck">✓</span> Unlimited AI chat</li>
+          <li><span class="ck">✓</span> Mood tracking + insights</li>
+          <li><span class="ck">✓</span> WhatsApp check-ins</li>
+          <li><span class="ck">✓</span> 1 professional referral/mo</li>
+          <li><span class="ck">✓</span> Priority crisis support</li>
+        </ul>
+        <button class="pbtn sol" onclick="openPayModal('care')">Start Care Plan →</button>
+      </div>
+      <div class="plan">
+        <div class="pname">Organisation</div>
+        <div class="pprice">Custom<small></small></div>
+        <p class="pdesc">For schools, companies, and healthcare providers.</p>
+        <ul class="pfl">
+          <li><span class="ck">✓</span> Everything in Care</li>
+          <li><span class="ck">✓</span> Admin dashboard</li>
+          <li><span class="ck">✓</span> Aggregate analytics</li>
+          <li><span class="ck">✓</span> Dedicated therapist pool</li>
+          <li><span class="ck">✓</span> SLA &amp; compliance docs</li>
+        </ul>
+        <button class="pbtn out" onclick="showPage('contact')">Contact Sales</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec dark tc">
+    <span class="slbl">Testimonials</span>
+    <h2 class="stitle">Voices from our community</h2>
+    <div class="testis">
+      <div class="testi"><div class="tstars">★★★★★</div><p class="ttext">"MindBridge found me support at 2am when I had no one else to talk to. The AI was so understanding — not robotic at all."</p><div class="tauthor"><div class="tavatar">🧑</div><div><div class="tname">David M.</div><div class="tloc">Kisumu</div></div></div></div>
+      <div class="testi"><div class="tstars">★★★★★</div><p class="ttext">"As a nurse I recommend this to patients who can't afford therapy. The triage is genuinely clinically thoughtful."</p><div class="tauthor"><div class="tavatar">👩</div><div><div class="tname">Faith W.</div><div class="tloc">Mombasa</div></div></div></div>
+      <div class="testi"><div class="tstars">★★★★☆</div><p class="ttext">"The mood tracker helped me realise my anxiety spikes on Mondays. Now I plan differently. Simple but powerful."</p><div class="tauthor"><div class="tavatar">🧑</div><div><div class="tname">Brian O.</div><div class="tloc">Nakuru</div></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="cta-band">
+      <h2>Ready to take the first step?</h2>
+      <p>Join over 12,000 Kenyans already on their mental wellness journey. It's free to start.</p>
+      <button class="bxl pri" onclick="openLoginModal('register')">Create Free Account →</button>
+    </div>
+  </section>
+</div>
+
+<!-- ===== ABOUT PAGE ===== -->
+<div class="page" id="about">
+  <div class="about-hero">
+    <h1>Our Mission</h1>
+    <p>MindBridge was born from a simple belief: quality mental health support should be accessible to every Kenyan, regardless of income, location, or stigma.</p>
+  </div>
+  <div class="about-grid">
+    <div class="aimg">🌿</div>
+    <div class="atxt">
+      <h2>Why MindBridge?</h2>
+      <p>Kenya faces a severe mental health crisis — fewer than 100 psychiatrists serve a population of over 55 million. MindBridge bridges this gap using compassionate AI triage, community peer support, and scalable digital tools.</p>
+      <p>We're not replacing therapists. We're making sure people don't fall through the cracks while waiting for one. Our AI screens, supports, educates, and connects — 24 hours a day.</p>
+    </div>
+  </div>
+  <div class="vals">
+    <div class="val"><div class="vi">🤝</div><h3>Dignity First</h3><p>Every interaction treats users with compassion and without judgment.</p></div>
+    <div class="val"><div class="vi">🔬</div><h3>Evidence-Based</h3><p>Responses grounded in CBT, ACT, and WHO guidelines.</p></div>
+    <div class="val"><div class="vi">🌍</div><h3>Locally Rooted</h3><p>Built for Kenyan contexts, culture, and language.</p></div>
+    <div class="val"><div class="vi">🔒</div><h3>Privacy Sacred</h3><p>Your data belongs to you. Always encrypted. Never sold.</p></div>
+  </div>
+  <div style="text-align:center;padding:1rem 0 2rem"><span class="slbl">Our Team</span><h2 class="stitle">Built by people who care</h2></div>
+  <div class="team">
+    <div class="tcard"><div class="tavtr">👩</div><h3>Dr. Wanjiku Kamau</h3><div class="role">CEO &amp; Clinical Lead</div><p>Psychiatrist, Kenyatta University. 12 years in mental health advocacy.</p></div>
+    <div class="tcard"><div class="tavtr">👨</div><h3>Brian Otieno</h3><div class="role">CTO</div><p>Former Andela engineer. Passionate about healthcare tech in Africa.</p></div>
+    <div class="tcard"><div class="tavtr">👩</div><h3>Amina Hassan</h3><div class="role">Head of Community</div><p>Social worker with 8 years in community mental health, Mombasa.</p></div>
+    <div class="tcard"><div class="tavtr">👨</div><h3>Peter Mwangi</h3><div class="role">AI Research Lead</div><p>NLP researcher focused on African language models and healthcare AI.</p></div>
+  </div>
+  <div style="padding:2rem;max-width:900px;margin:0 auto 4rem;">
+    <div class="cta-band"><h2>Join our mission</h2><p>Whether as a user, partner, or funder — there's a place for you in this work.</p><button class="bxl pri" onclick="showPage('contact')">Get in Touch →</button></div>
+  </div>
+</div>
+
+<!-- ===== FAQ PAGE ===== -->
+<div class="page" id="faq">
+  <div class="faq-hero">
+    <h1>Frequently Asked Questions</h1>
+    <p>Everything you need to know about MindBridge and how it works.</p>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is MindBridge a replacement for therapy?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">No. MindBridge is a triage and support tool, not a clinical service. We help you understand your needs, access coping resources, and connect to professionals. For serious mental health conditions, we will always recommend — and help you access — licensed therapists and psychiatrists.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is my information private and confidential?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">Yes, completely. All data is encrypted in transit and at rest. We never sell your data to third parties. The only time we would share information is if we believed there was an immediate risk to your life or someone else's — and we would tell you that clearly in our terms.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How does the AI chatbot work?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">Our chatbot is powered by Google Gemini AI, prompted with mental health support guidelines, Kenyan context, and crisis-detection protocols. It provides empathetic, evidence-informed responses. It also detects signs of crisis and surfaces emergency resources immediately.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I use MindBridge in Swahili?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">Yes! The AI chatbot understands and can respond in both English and Swahili. Simply type in whichever language feels most comfortable — the AI will match you.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What happens in a mental health emergency?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">If the AI detects a crisis — such as suicidal ideation or self-harm — it immediately provides Kenya-specific emergency contacts including MindBridge Hotline (0768168973) and directs you to the nearest emergency service. Your safety is always the top priority.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I upgrade or cancel my plan?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">You can upgrade, downgrade, or cancel at any time from your dashboard settings. There are no cancellation fees. If you cancel a paid plan, you retain access until the end of your billing period.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is MindBridge available across all Kenyan counties?<span class="faq-ic">+</span></div><div class="faq-a"><p class="faq-ai">Yes — because MindBridge is digital, it's available anywhere with an internet or data connection. We also offer a lightweight WhatsApp mode for users with limited data plans, which uses minimal bandwidth.</p></div></div>
+  </div>
+</div>
+
+<!-- ===== CONTACT PAGE ===== -->
+<div class="page" id="contact">
+  <div class="con-hero">
+    <h1>Get in Touch</h1>
+    <p>Have questions, partnership ideas, or need support? We'd love to hear from you.</p>
+  </div>
+  <div class="con-grid">
+    <div class="con-info">
+      <h2>Contact Details</h2>
+      <div class="ccard"><span class="ci">📧</span><div><h4>Email</h4><span style="color:var(--mut);font-size:.83rem;user-select:all">danielmose776&#64;gmail&#46;com</span></div></div>
+      <a href="&#109;&#97;&#105;&#108;&#116;&#111;&#58;&#100;&#97;&#110;&#105;&#101;&#108;&#109;&#111;&#115;&#101;&#55;&#55;&#54;&#64;&#103;&#109;&#97;&#105;&#108;&#46;&#99;&#111;&#109;?subject=MindBridge%20Enquiry&body=Hello%20Daniel%2C%20I%20would%20like%20to%20get%20in%20touch..." style="display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;padding:.85rem;background:var(--em);color:#fff;border-radius:12px;text-decoration:none;font-size:.88rem;font-weight:600;font-family:'Outfit',sans-serif;margin-bottom:1rem;transition:all .3s;" onmouseover="this.style.background='#10b981'" onmouseout="this.style.background='var(--em)'">📧 Send me an Email directly</a>
+      <div class="ccard"><span class="ci">📱</span><div><h4>WhatsApp</h4><a href="https://wa.me/254740851637" target="_blank">+254 740 851 637</a></div></div>
+      <a href="https://wa.me/254740851637?text=Hello%20Daniel%20Mose%20AI%2C%20I%20need%20mental%20health%20support." target="_blank" style="display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;padding:.85rem;background:#25D366;color:#fff;border-radius:12px;text-decoration:none;font-size:.88rem;font-weight:600;font-family:'Outfit',sans-serif;margin-bottom:1rem;transition:all .3s;" onmouseover="this.style.background='#128C7E'" onmouseout="this.style.background='#25D366'">💬 Chat on WhatsApp</a>
+      <div class="ccard"><span class="ci">📍</span><div><h4>Location</h4><p>Nairobi, Kenya (Remote-first team)</p></div></div>
+      <div class="chours"><h3>🕐 Support Hours</h3><p>AI Support: 24/7 always on<br>Human Team: Mon–Fri, 8am–6pm EAT<br>Crisis line: 24/7 — Call 0768168973</p></div>
+    </div>
+    <div class="cform">
+      <h2>Send a Message</h2>
+      <div class="fg frow">
+        <div class="fg" style="margin:0"><label>First Name</label><input type="text" id="con-fname" placeholder="Your name"></div>
+        <div class="fg" style="margin:0"><label>Last Name</label><input type="text" id="con-lname" placeholder="Last name"></div>
+      </div>
+      <div class="fg" style="margin-top:1rem"><label>Email</label><input type="email" id="con-email" placeholder="you@example.com"></div>
+      <div class="fg"><label>Subject</label>
+        <select id="con-subject">
+          <option value="">Select topic…</option>
+          <option>General enquiry</option>
+          <option>Partnership opportunity</option>
+          <option>Media / press</option>
+          <option>Technical support</option>
+          <option>Billing</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Message</label><textarea id="con-message" rows="5" placeholder="Tell us how we can help…" style="resize:vertical;height:120px"></textarea></div>
+      <button class="fsub" id="conSubmitBtn" onclick="submitContact()">Send Message →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page" id="dashboard">
+  <div class="dlayout">
+    <div class="sidebar">
+      <span class="sh">Main</span>
+      <button class="sl act" onclick="showDash('overview')" id="sl-overview">📊 Overview</button>
+      <button class="sl" onclick="showDash('chat')" id="sl-chat">🤖 AI Support Chat</button>
+      <button class="sl" onclick="showDash('mood')" id="sl-mood">😊 Mood Tracker</button>
+      <button class="sl" onclick="showDash('resources')" id="sl-resources">📚 Resources</button>
+      <div class="sdiv"></div>
+      <span class="sh">Account</span>
+      <button class="sl" onclick="showDash('settings')" id="sl-settings">⚙️ Settings</button>
+      <button class="sl" onclick="showPage('home')" style="margin-top:auto">← Back to Site</button>
+    </div>
+    <div class="dmain" id="dashMain">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// ⚙️  CONFIGURATION
+// ============================================================
+const CONFIG = {
+  emailjs: {
+    publicKey:  'AtIjUOwnCskIaCG8r',
+    serviceId:  'service_7ckkfv5',
+    templateId: 'template_0jeqcd9',
+  },
+  whatsappNumber: '254740851637',
+  geminiKey: 'AIzaSyBNw1oVgnyRPFs1JdgQNVBNjn3a6sTZky4',
+  supabase: {
+    url: 'https://ewmvhvhcdiqljvmhyync.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3bXZodmhjZGlxbGp2bWh5eW5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0Nzc1NzksImV4cCI6MjA4ODA1MzU3OX0.zx1iWEXjIT-N43E0CXmXQ5DzgXy7nNOb9joLgyuxrxc'
+  }
+};
+
+// Page routing
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('act'));
+  const navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('act');
+  window.scrollTo(0,0);
+  if (id === 'dashboard') showDash('overview');
+}
+
+function toggleMob() {
+  document.getElementById('mobMenu').classList.toggle('open');
+}
+
+function toggleFaq(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+// Modal
+function closeModal() {
+  document.getElementById('regModal').classList.remove('open');
+}
+document.getElementById('regModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Toast
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.querySelector('.ti').textContent = isErr ? '❌' : '✅';
+  t.classList.toggle('err', !!isErr);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ============================================================
+// AUTH SYSTEM — Supabase
+// ============================================================
+const _supabase = supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.anonKey);
+
+// Check session on load
+(async function checkAuth() {
+  const { data: { session } } = await _supabase.auth.getSession();
+  if (session && session.user) {
+    const meta = session.user.user_metadata;
+    updateNavForUser({ fname: meta.fname || 'User', email: session.user.email });
+  }
+})();
+
+function switchTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('act', tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('act', tab === 'register');
+  document.getElementById('loginForm').classList.toggle('act', tab === 'login');
+  document.getElementById('registerForm').classList.toggle('act', tab === 'register');
+  document.getElementById('regSuccess').style.display = 'none';
+  document.getElementById('forgotForm').style.display = 'none';
+  document.querySelector('.auth-tabs').style.display = 'flex';
+}
+
+function openLoginModal(tab) {
+  document.getElementById('regModal').classList.add('open');
+  document.querySelector('.auth-tabs').style.display = 'flex';
+  document.getElementById('regSuccess').style.display = 'none';
+  document.getElementById('forgotForm').style.display = 'none';
+  switchTab(tab || 'login');
+}
+
+function showForgotPassword() {
+  document.getElementById('loginForm').classList.remove('act');
+  document.getElementById('registerForm').classList.remove('act');
+  document.getElementById('regSuccess').style.display = 'none';
+  document.querySelector('.auth-tabs').style.display = 'none';
+  document.getElementById('forgotForm').style.display = 'block';
+}
+
+function showLoginFromForgot() {
+  document.getElementById('forgotForm').style.display = 'none';
+  document.querySelector('.auth-tabs').style.display = 'flex';
+  switchTab('login');
+}
+
+async function resetPassword() {
+  var email = document.getElementById('forgot-email').value.trim();
+  if (!email) { showToast('Please enter your email.', true); return; }
+  // FIX: use current page URL so redirect doesn't go to localhost
+  const { error } = await _supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.href.split('?')[0]
+  });
+  if (error) { showToast('Error: ' + error.message, true); return; }
+  showToast('Password reset email sent! Check your inbox. 📧');
+  setTimeout(function(){ showLoginFromForgot(); }, 2500);
+}
+
+async function loginUser() {
+  var email = document.getElementById('login-email').value.trim();
+  var password = document.getElementById('login-password').value;
+  if (!email || !password) { showToast('Please enter your email and password.', true); return; }
+
+  var btn = document.getElementById('loginBtn');
+  btn.textContent = 'Logging in…'; btn.disabled = true;
+
+  const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
+
+  btn.textContent = 'Login to My Account →'; btn.disabled = false;
+
+  if (error) {
+    if (error.message.includes('Invalid login') || error.message.includes('invalid_credentials')) {
+      showToast('Incorrect email or password. Please try again.', true);
+    } else if (error.message.includes('Email not confirmed')) {
+      showToast('Please confirm your email first — check your inbox! 📧', true);
+    } else {
+      showToast('Login failed: ' + error.message, true);
+    }
+    return;
+  }
+
+  const meta = data.user.user_metadata;
+  updateNavForUser({ fname: meta.fname || 'User', email: data.user.email });
+  closeModal();
+  showToast('Welcome back, ' + (meta.fname || 'User') + '! 🌿');
+  showPage('dashboard');
+}
+
+async function logoutUser() {
+  await _supabase.auth.signOut();
+  updateNavForUser(null);
+  showToast('You have been logged out.');
+  showPage('home');
+}
+
+function updateNavForUser(user) {
+  var loginBtn = document.getElementById('navLoginBtn');
+  var registerBtn = document.getElementById('navRegisterBtn');
+  var greeting = document.getElementById('userGreeting');
+  var greetingName = document.getElementById('greetingName');
+  if (user) {
+    if(loginBtn) loginBtn.style.display = 'none';
+    if(registerBtn) registerBtn.style.display = 'none';
+    if(greeting) greeting.classList.add('show');
+    if(greetingName) greetingName.textContent = 'Hi, ' + user.fname + '!';
+  } else {
+    if(loginBtn) loginBtn.style.display = '';
+    if(registerBtn) registerBtn.style.display = '';
+    if(greeting) greeting.classList.remove('show');
+  }
+}
+
+// ============================================================
+// EMAILJS INIT
+// ============================================================
+(function(){
+  if (CONFIG.emailjs.publicKey && CONFIG.emailjs.publicKey !== 'YOUR_EMAILJS_PUBLIC_KEY') {
+    emailjs.init(CONFIG.emailjs.publicKey);
+  }
+})();
+
+async function sendEmail(templateParams) {
+  if (!CONFIG.emailjs.publicKey || CONFIG.emailjs.publicKey === 'YOUR_EMAILJS_PUBLIC_KEY') {
+    console.warn('EmailJS not configured — skipping email.');
+    return false;
+  }
+  try {
+    await emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.templateId, templateParams);
+    return true;
+  } catch(e) {
+    console.error('EmailJS error:', e);
+    return false;
+  }
+}
+
+function sendWhatsApp(message) {
+  const num = CONFIG.whatsappNumber;
+  if (!num) return;
+  const url = `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+// ============================================================
+// RESEND CONFIRMATION EMAIL
+// ============================================================
+async function resendConfirmEmail(email) {
+  try {
+    const { error } = await _supabase.auth.resend({ type: 'signup', email });
+    if (error) { showToast('Could not resend: ' + error.message, true); }
+    else { showToast('Confirmation email resent! Check your inbox. 📧'); }
+  } catch(e) {
+    showToast('Error resending confirmation email.', true);
+  }
+}
+
+// ============================================================
+// REGISTRATION SUBMISSION
+// ============================================================
+async function submitRegistration() {
+  const password = document.getElementById('reg-password').value;
+  const confirmPassword = document.getElementById('reg-confirm-password').value;
+  if (password.length < 6) { showToast('Password must be at least 6 characters.', true); return; }
+  if (password !== confirmPassword) { showToast('Passwords do not match.', true); return; }
+
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const location = document.getElementById('reg-location').value.trim();
+  const concern = document.getElementById('reg-concern').value;
+  const source = document.getElementById('reg-source').value;
+
+  if (!fname || !lname || !email || !phone) {
+    showToast('Please fill in all required fields.', true); return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showToast('Please enter a valid email address.', true); return;
+  }
+
+  const btn = document.getElementById('regSubmitBtn');
+  btn.textContent = 'Creating account…'; btn.disabled = true;
+
+  const now = new Date().toLocaleString('en-KE', {timeZone:'Africa/Nairobi'});
+  const fullName = `${fname} ${lname}`;
+
+  // FIX: emailRedirectTo points to current page, NOT localhost
+  const { data: signUpData, error: signUpError } = await _supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.href.split('?')[0],
+      data: { fname, lname, phone, location, concern, source }
+    }
+  });
+
+  btn.textContent = 'Create My Account →'; btn.disabled = false;
+
+  if (signUpError) {
+    if (signUpError.message.includes('already registered') || signUpError.message.includes('User already registered')) {
+      showToast('This email is already registered. Please login instead.', true);
+    } else {
+      showToast('Registration failed: ' + signUpError.message, true);
+    }
+    return;
+  }
+
+  // Log registration for admin panel
+  var regLogs = JSON.parse(localStorage.getItem('mb_reg_logs') || '[]');
+  regLogs.push({ name: fullName, email, phone, location: location||'', concern: concern||'', time: now });
+  localStorage.setItem('mb_reg_logs', JSON.stringify(regLogs));
+
+  // Send email notification to admin
+  const templateParams = {
+    to_name: 'Daniel', to_email: 'danielmose776@gmail.com',
+    from_name: fullName, from_email: email, phone, location: location||'Not specified',
+    concern: concern||'Not specified', source: source||'Not specified', registered_at: now,
+    subject: `New Registration: ${fullName}`,
+    message: `NEW MINDBRIDGE REGISTRATION\n============================\nName: ${fullName}\nEmail: ${email}\nPhone: ${phone}\nLocation: ${location||'N/A'}\nConcern: ${concern||'N/A'}\nTime: ${now}`
+  };
+  sendEmail(templateParams);
+
+  // Show "check email" success state — do NOT go to dashboard before email confirmed
+  document.getElementById('registerForm').style.display = 'none';
+  document.querySelector('.auth-tabs').style.display = 'none';
+  const successEl = document.getElementById('regSuccess');
+  successEl.style.display = 'block';
+  successEl.innerHTML = `
+    <div class="si">📧</div>
+    <h3>Check Your Email!</h3>
+    <p>We sent a confirmation link to <strong>${email}</strong>.<br><br>Click the link in that email to activate your account, then come back here to login.</p>
+    <p style="margin-top:.8rem;font-size:.8rem;color:var(--mut)">Didn't receive it? Check your spam folder, or <span style="color:var(--em);cursor:pointer;font-weight:600" onclick="resendConfirmEmail('${email}')">click here to resend</span>.</p>
+    <button class="fsub" style="margin-top:1.5rem" onclick="switchTab('login');document.getElementById('regSuccess').innerHTML='';document.getElementById('regSuccess').style.display='none';">Go to Login →</button>
+  `;
+  showToast('Account created! Please check your email to confirm. 📧');
+}
+
+// ============================================================
+// CONTACT FORM SUBMISSION
+// ============================================================
+async function submitContact() {
+  const fname = document.getElementById('con-fname').value.trim();
+  const lname = document.getElementById('con-lname').value.trim();
+  const email = document.getElementById('con-email').value.trim();
+  const subject = document.getElementById('con-subject').value;
+  const message = document.getElementById('con-message').value.trim();
+
+  if (!fname || !email || !message) {
+    showToast('Please fill in name, email, and message.', true); return;
+  }
+
+  const btn = document.getElementById('conSubmitBtn');
+  btn.textContent = 'Sending…'; btn.disabled = true;
+
+  const now = new Date().toLocaleString('en-KE', {timeZone:'Africa/Nairobi'});
+  const fullName = `${fname} ${lname}`.trim();
+
+  const templateParams = {
+    to_name: 'Daniel', to_email: 'danielmose776@gmail.com',
+    from_name: fullName, from_email: email, reply_to: email,
+    subject: `New Message from ${fullName}: ${subject || 'General Enquiry'}`,
+    message: `NEW CONTACT MESSAGE — MindBridge\n============================\nName: ${fullName}\nEmail: ${email}\nSubject: ${subject||'Not selected'}\nTime: ${now}\n\nMessage:\n${message}`
+  };
+
+  // Log for admin
+  var msgLogs = JSON.parse(localStorage.getItem('mb_msg_logs') || '[]');
+  msgLogs.push({ name: fullName, email, subject: subject||'General', message, time: now });
+  localStorage.setItem('mb_msg_logs', JSON.stringify(msgLogs));
+
+  const emailSent = await sendEmail(templateParams);
+
+  btn.textContent = 'Send Message →'; btn.disabled = false;
+  showToast(emailSent ? 'Message sent! We\'ll reply soon.' : 'Message queued. Check EmailJS config for full delivery.');
+  ['con-fname','con-lname','con-email','con-message'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('con-subject').value = '';
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+let chatHistory = [];
+let selectedMood = '';
+
+function showDash(section) {
+  document.querySelectorAll('.sl').forEach(s => s.classList.remove('act'));
+  const btn = document.getElementById('sl-' + section);
+  if (btn) btn.classList.add('act');
+  const main = document.getElementById('dashMain');
+  const views = { overview: renderOverview, chat: renderChat, mood: renderMood, resources: renderResources, settings: renderSettings };
+  if (views[section]) { main.innerHTML = views[section](); bindDash(section); }
+}
+
+function renderOverview() {
+  const user = getCurrentUserLocal();
+  const name = user ? user.fname : 'there';
+  return `
+    <div class="dh"><h1>Good day, ${name} 🌿</h1><p>Here's your mental wellness snapshot for today.</p></div>
+    <div class="dcards">
+      <div class="dc hl"><div class="dc-ic">😊</div><div class="dc-v">Good</div><div class="dc-l">Today's mood</div></div>
+      <div class="dc"><div class="dc-ic">💬</div><div class="dc-v">3</div><div class="dc-l">Chat sessions</div></div>
+      <div class="dc"><div class="dc-ic">🔥</div><div class="dc-v">7</div><div class="dc-l">Day streak</div></div>
+      <div class="dc"><div class="dc-ic">📅</div><div class="dc-v">Today</div><div class="dc-l">Member since</div></div>
+    </div>
+    <div class="dsec"><h2>📈 Weekly Wellness Score</h2>
+      <div class="pbar-w"><div class="pbar-l"><span>Mood Stability</span><span>72%</span></div><div class="pbar"><div class="pbar-f" style="width:72%"></div></div></div>
+      <div class="pbar-w"><div class="pbar-l"><span>Sleep Quality</span><span>58%</span></div><div class="pbar"><div class="pbar-f" style="width:58%"></div></div></div>
+      <div class="pbar-w"><div class="pbar-l"><span>Social Connection</span><span>81%</span></div><div class="pbar"><div class="pbar-f" style="width:81%"></div></div></div>
+      <div class="pbar-w"><div class="pbar-l"><span>Coping Skills</span><span>65%</span></div><div class="pbar"><div class="pbar-f" style="width:65%"></div></div></div>
+    </div>
+    <div class="dsec"><h2>🚀 Quick Actions</h2>
+      <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+        <button class="mood-btn" onclick="showDash('chat')">💬 Start AI Chat</button>
+        <button class="mood-btn" onclick="showDash('mood')">📝 Log Mood</button>
+        <button class="mood-btn" onclick="showDash('resources')">📚 Browse Resources</button>
+      </div>
+    </div>
+    <div class="plan-row"><div><h3>Free Plan</h3><p>20 AI messages per day · Upgrade for unlimited access</p></div><button class="pup" onclick="openPayModal('care')">Upgrade to Care →</button></div>
+  `;
+}
+
+function renderChat() {
+  const user = getCurrentUserLocal();
+  const userName = user ? user.fname : 'Friend';
+  return `
+    <div class="dh">
+      <h1>AI Support Chat <span class="cmemory" id="memoryBadge">🧠 Memory On</span></h1>
+      <p>Daniel Mose AI — compassionate, evidence-based mental health support.</p>
+    </div>
+    <div class="chat-con">
+      <div class="ctop">
+        <div class="cav">🧠</div>
+        <div class="ctop-i">
+          <h3><span class="typing-name">Daniel Mose AI</span><span class="ai-tag">AI</span></h3>
+          <p><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 5px #22c55e"></span> Online · Mental Health Support</p>
+        </div>
+        <div class="odot"></div>
+      </div>
+      <div class="chat-toolbar">
+        <button onclick="clearChatMemory()">🗑️ Clear Memory</button>
+        <button onclick="exportChat()">💾 Save Chat</button>
+        <button onclick="toggleMemory()">🧠 <span id="memoryToggleLabel">Memory: On</span></button>
+      </div>
+      <div class="voice-status" id="voiceStatus">
+        <div class="voice-dot"></div>
+        <span id="voiceStatusText">Listening… speak now</span>
+        <button onclick="stopVoice()" style="margin-left:auto;background:none;border:none;color:#f87171;cursor:pointer;font-size:.75rem;font-family:'Outfit',sans-serif;">Stop 🛑</button>
+      </div>
+      <div class="cmsgs" id="chatMsgs">
+        <div class="msg ai"><div class="bbl">Habari ${userName}! 👋 I'm Daniel Mose AI, your personal mental health support assistant. I remember our conversations so I can support you better over time.<br><br>How are you feeling today? You can talk to me in English or Swahili — I'm here to listen. 💚</div><div class="msg-time">Just now</div></div>
+        <div class="typing" id="typingIndicator"><div class="bbl"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>
+      </div>
+      <div class="cinput">
+        <button class="cvoice" id="voiceBtn" onclick="toggleVoice()" title="Voice input — tap to speak">🎤</button>
+        <textarea id="chatInput" placeholder="Type your message or tap 🎤 to speak… (Enter to send)" onkeydown="handleChatKey(event)"></textarea>
+        <button class="csend" onclick="sendChat()"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+      </div>
+      <div class="chat-disclaimer">🔒 Conversations are private · In crisis? Call/WhatsApp: <a href="tel:0768168973" style="color:var(--em)">0768168973</a></div>
+    </div>
+  `;
+}
+
+function renderMood() {
+  return `
+    <div class="dh"><h1>Mood Tracker</h1><p>Check in with yourself. Even 30 seconds helps.</p></div>
+    <div class="dsec"><h2>😊 How are you feeling right now?</h2>
+      <div class="mood-sel">
+        <button class="mood-btn" data-mood="Great 😄" onclick="selectMood(this)">Great 😄</button>
+        <button class="mood-btn" data-mood="Good 🙂" onclick="selectMood(this)">Good 🙂</button>
+        <button class="mood-btn" data-mood="Okay 😐" onclick="selectMood(this)">Okay 😐</button>
+        <button class="mood-btn" data-mood="Low 😔" onclick="selectMood(this)">Low 😔</button>
+        <button class="mood-btn" data-mood="Anxious 😰" onclick="selectMood(this)">Anxious 😰</button>
+        <button class="mood-btn" data-mood="Overwhelmed 😩" onclick="selectMood(this)">Overwhelmed 😩</button>
+      </div>
+      <div class="mood-log">
+        <textarea id="moodNote" placeholder="What's contributing to this feeling? (optional)"></textarea>
+        <button class="mood-save" onclick="saveMood()">Save Check-in ✓</button>
+      </div>
+    </div>
+    <div class="dsec"><h2>📅 Recent Check-ins</h2>
+      <div id="moodHistory" style="display:flex;flex-direction:column;gap:.6rem"></div>
+    </div>
+  `;
+}
+
+function renderResources() {
+  const items = [
+    {i:'🆘',t:'Crisis Helpline',d:'MindBridge Crisis Line — 0768168973 (free, 24/7)'},
+    {i:'🧘',t:'Grounding Exercise',d:'5-4-3-2-1 sensory technique for anxiety'},
+    {i:'😮‍💨',t:'Breathing Exercise',d:'Box breathing: 4s in, 4s hold, 4s out, 4s hold'},
+    {i:'📖',t:'Understanding Anxiety',d:'Guided reading: what anxiety is and how to manage it'},
+    {i:'💤',t:'Sleep Hygiene Guide',d:'Science-backed tips for better sleep in Kenya'},
+    {i:'👥',t:'Peer Support Groups',d:'Find community groups near your county'},
+    {i:'📞',t:'Find a Therapist',d:'Kenya Psychological Association directory'},
+    {i:'🧠',t:'CBT Workbook',d:'Free cognitive behavioural therapy exercises'},
+  ];
+  return `
+    <div class="dh"><h1>Resources</h1><p>Curated tools, exercises, and connections to help you right now.</p></div>
+    <div class="res-list">${items.map(r=>`<div class="res-item"><div class="ri">${r.i}</div><div><div class="rt">${r.t}</div><div class="rd">${r.d}</div></div></div>`).join('')}</div>
+  `;
+}
+
+// FIX: Settings now loads real user data from Supabase and allows saving edits
+function renderSettings() {
+  const user = getCurrentUserLocal();
+  const fname = user ? (user.fname || '') : '';
+  const lname = user ? (user.lname || '') : '';
+  const email = user ? (user.email || '') : '';
+  const phone = user ? (user.phone || '') : '';
+  const location = user ? (user.location || '') : '';
+
+  return `
+    <div class="dh"><h1>Settings</h1><p>Manage your account and preferences.</p></div>
+    <div class="dsec"><h2>👤 Edit Your Profile</h2>
+      <div class="fg frow" style="max-width:500px">
+        <div class="fg" style="margin:0"><label>First Name</label><input type="text" id="set-fname" value="${fname}" placeholder="First name"></div>
+        <div class="fg" style="margin:0"><label>Last Name</label><input type="text" id="set-lname" value="${lname}" placeholder="Last name"></div>
+      </div>
+      <div class="fg" style="max-width:500px;margin-top:1rem"><label>Email</label><input type="email" id="set-email" value="${email}" placeholder="your@email.com" readonly style="opacity:.6;cursor:not-allowed" title="Email cannot be changed here"></div>
+      <div class="fg" style="max-width:500px"><label>Phone / WhatsApp</label><input type="tel" id="set-phone" value="${phone}" placeholder="+254 700 000 000"></div>
+      <div class="fg" style="max-width:500px"><label>County / Location</label><input type="text" id="set-location" value="${location}" placeholder="Nairobi"></div>
+      <button class="mood-save" id="saveSettingsBtn" onclick="saveSettings()">💾 Save Changes</button>
+    </div>
+    <div class="dsec"><h2>🔑 Change Password</h2>
+      <div class="fg" style="max-width:500px"><label>New Password</label><input type="password" id="set-newpass" placeholder="Min. 6 characters"></div>
+      <div class="fg" style="max-width:500px"><label>Confirm New Password</label><input type="password" id="set-newpass2" placeholder="Repeat new password"></div>
+      <button class="mood-save" onclick="changePassword()">🔑 Update Password</button>
+    </div>
+    <div class="dsec"><h2>🔔 Notifications</h2>
+      <div style="display:flex;flex-direction:column;gap:.8rem">
+        <label style="display:flex;align-items:center;gap:.8rem;cursor:pointer"><input type="checkbox" checked> Daily mood check-in reminder (WhatsApp)</label>
+        <label style="display:flex;align-items:center;gap:.8rem;cursor:pointer"><input type="checkbox" checked> Weekly wellness summary (Email)</label>
+        <label style="display:flex;align-items:center;gap:.8rem;cursor:pointer"><input type="checkbox"> New resource alerts</label>
+      </div>
+    </div>
+  `;
+}
+
+// Save profile changes to Supabase
+async function saveSettings() {
+  const btn = document.getElementById('saveSettingsBtn');
+  btn.textContent = 'Saving…'; btn.disabled = true;
+
+  const fname = document.getElementById('set-fname').value.trim();
+  const lname = document.getElementById('set-lname').value.trim();
+  const phone = document.getElementById('set-phone').value.trim();
+  const location = document.getElementById('set-location').value.trim();
+
+  if (!fname) { showToast('First name is required.', true); btn.textContent = '💾 Save Changes'; btn.disabled = false; return; }
+
+  try {
+    const { error } = await _supabase.auth.updateUser({
+      data: { fname, lname, phone, location }
+    });
+    if (error) throw error;
+    showToast('Profile updated successfully! ✅');
+    // Update local cache
+    const user = getCurrentUserLocal();
+    if (user) {
+      user.fname = fname; user.lname = lname; user.phone = phone; user.location = location;
+      localStorage.setItem('mb_current_user', JSON.stringify(user));
+    }
+    updateNavForUser({ fname, email: document.getElementById('set-email').value });
+  } catch(e) {
+    showToast('Failed to save: ' + e.message, true);
+  }
+  btn.textContent = '💾 Save Changes'; btn.disabled = false;
+}
+
+// Change password via Supabase
+async function changePassword() {
+  const newPass = document.getElementById('set-newpass').value;
+  const confirmPass = document.getElementById('set-newpass2').value;
+  if (!newPass || newPass.length < 6) { showToast('Password must be at least 6 characters.', true); return; }
+  if (newPass !== confirmPass) { showToast('Passwords do not match.', true); return; }
+
+  try {
+    const { error } = await _supabase.auth.updateUser({ password: newPass });
+    if (error) throw error;
+    showToast('Password updated successfully! 🔑');
+    document.getElementById('set-newpass').value = '';
+    document.getElementById('set-newpass2').value = '';
+  } catch(e) {
+    showToast('Failed to update password: ' + e.message, true);
+  }
+}
+
+function bindDash(section) {
+  if (section === 'mood') loadMoodHistory();
+  if (section === 'chat') setTimeout(initChatMemory, 200);
+}
+
+// Mood
+const moodHistory = [];
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  selectedMood = btn.dataset.mood;
+}
+function saveMood() {
+  if (!selectedMood) { showToast('Please select a mood first.', true); return; }
+  const note = document.getElementById('moodNote').value.trim();
+  const now = new Date();
+  moodHistory.unshift({ mood: selectedMood, note, time: now.toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'}), date: now.toLocaleDateString('en-KE') });
+  showToast('Mood logged! Keep it up. 🌿');
+  document.getElementById('moodNote').value = '';
+  selectedMood = '';
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('sel'));
+  loadMoodHistory();
+}
+function loadMoodHistory() {
+  const el = document.getElementById('moodHistory');
+  if (!el) return;
+  if (!moodHistory.length) { el.innerHTML = '<p style="color:var(--mut);font-size:.85rem">No check-ins yet today. Start above!</p>'; return; }
+  el.innerHTML = moodHistory.map(m => `<div style="background:rgba(255,255,255,.03);border:1px solid var(--bdr);border-radius:10px;padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center"><div><span style="font-size:.88rem;font-weight:500">${m.mood}</span>${m.note?`<p style="font-size:.78rem;color:var(--mut);margin-top:.2rem">${m.note}</p>`:''}</div><span style="font-size:.75rem;color:var(--mut)">${m.time}</span></div>`).join('');
+}
+
+// ============================================================
+// AI CHAT
+// ============================================================
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+}
+
+function addMsg(text, role) {
+  const msgs = document.getElementById('chatMsgs');
+  const typing = document.getElementById('typingIndicator');
+  const now = new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+  const el = document.createElement('div');
+  el.className = `msg ${role}`;
+  el.innerHTML = `<div class="bbl">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${now}</div>`;
+  msgs.insertBefore(el, typing);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping(show) {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.classList.toggle('show', show);
+  const msgs = document.getElementById('chatMsgs');
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ============================================================
+// MEMORY SYSTEM
+// ============================================================
+let memoryEnabled = true;
+
+function getCurrentUserLocal() {
+  try {
+    // Try from Supabase session cache first
+    var session = JSON.parse(localStorage.getItem('sb-' + CONFIG.supabase.url.split('//')[1].split('.')[0] + '-auth-token') || 'null');
+    if (session && session.user) {
+      var meta = session.user.user_metadata || {};
+      return { fname: meta.fname||'User', lname: meta.lname||'', email: session.user.email, phone: meta.phone||'', location: meta.location||'' };
+    }
+  } catch(e) {}
+  try {
+    return JSON.parse(localStorage.getItem('mb_current_user') || 'null');
+  } catch(e) { return null; }
+}
+
+function getMemoryKey() {
+  var user = getCurrentUserLocal();
+  return user ? 'mb_memory_' + user.email : 'mb_memory_guest';
+}
+function loadMemory() {
+  try { return JSON.parse(localStorage.getItem(getMemoryKey()) || '[]'); } catch(e) { return []; }
+}
+function saveMemory(history) {
+  if (!memoryEnabled) return;
+  localStorage.setItem(getMemoryKey(), JSON.stringify(history.slice(-20)));
+}
+function clearChatMemory() {
+  localStorage.removeItem(getMemoryKey());
+  chatHistory = [];
+  var msgs = document.getElementById('chatMsgs');
+  if (msgs) {
+    msgs.innerHTML = '<div class="msg ai"><div class="bbl">Memory cleared! 🧹 Fresh start — how are you feeling today?</div><div class="msg-time">Just now</div></div><div class="typing" id="typingIndicator"><div class="bbl"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>';
+  }
+  showToast('Chat memory cleared! 🧹');
+}
+function toggleMemory() {
+  memoryEnabled = !memoryEnabled;
+  var label = document.getElementById('memoryToggleLabel');
+  var badge = document.getElementById('memoryBadge');
+  if (label) label.textContent = memoryEnabled ? 'Memory: On' : 'Memory: Off';
+  if (badge) badge.classList.toggle('show', memoryEnabled);
+  showToast(memoryEnabled ? 'Memory turned ON 🧠' : 'Memory turned OFF');
+}
+function exportChat() {
+  var msgs = document.querySelectorAll('.msg .bbl');
+  if (!msgs.length) { showToast('No chat to save yet.', true); return; }
+  var text = 'Daniel Mose AI — Chat Export\n' + new Date().toLocaleString('en-KE') + '\n\n';
+  document.querySelectorAll('.msg').forEach(function(m) {
+    var role = m.classList.contains('user') ? 'You' : 'Daniel Mose AI';
+    var bbl = m.querySelector('.bbl');
+    if (bbl) text += role + ': ' + bbl.innerText + '\n\n';
+  });
+  var blob = new Blob([text], { type: 'text/plain' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mindbridge-chat-' + Date.now() + '.txt';
+  a.click();
+  showToast('Chat saved! 💾');
+}
+function initChatMemory() {
+  var saved = loadMemory();
+  if (saved.length > 0) {
+    chatHistory = saved;
+    var badge = document.getElementById('memoryBadge');
+    if (badge) badge.classList.add('show');
+    setTimeout(function() {
+      var msgs = document.getElementById('chatMsgs');
+      if (msgs) {
+        var notice = document.createElement('div');
+        notice.style.cssText = 'text-align:center;font-size:.72rem;color:var(--mut);padding:.3rem;';
+        notice.textContent = '🧠 ' + saved.length + ' previous messages loaded';
+        msgs.insertBefore(notice, msgs.firstChild);
+      }
+    }, 100);
+  }
+}
+
+// ============================================================
+// VOICE INPUT — FIX: show status banner, don't auto-send, better UX
+// ============================================================
+let recognition = null;
+let isListening = false;
+
+function toggleVoice() {
+  if (window.location.protocol === 'file:') {
+    showToast('Mic requires HTTPS. Please host the site online — it cannot run from a local file. 🎤', true);
+    return;
+  }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice input requires Chrome or Edge browser. Please type your message instead. 💬', true);
+    return;
+  }
+  if (isListening) {
+    stopVoice();
+  } else {
+    startVoice();
+  }
+}
+
+function startVoice() {
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = function() {
+    isListening = true;
+    var btn = document.getElementById('voiceBtn');
+    var statusBar = document.getElementById('voiceStatus');
+    if (btn) { btn.classList.add('listening'); btn.textContent = '🔴'; btn.title = 'Tap to stop listening'; }
+    if (statusBar) statusBar.classList.add('show');
+    showToast('🎤 Listening… speak now. Tap the mic again to stop.');
+  };
+
+  recognition.onresult = function(e) {
+    var transcript = Array.from(e.results).map(function(r){ return r[0].transcript; }).join('');
+    var input = document.getElementById('chatInput');
+    if (input) input.value = transcript;
+    var statusText = document.getElementById('voiceStatusText');
+    if (statusText) statusText.textContent = 'Heard: "' + transcript.substring(0,40) + (transcript.length > 40 ? '…' : '') + '"';
+  };
+
+  recognition.onend = function() {
+    stopVoice();
+    var input = document.getElementById('chatInput');
+    if (input && input.value.trim()) {
+      showToast('Voice captured! Review your message then press Send ➤', false);
+      input.focus();
+    }
+  };
+
+  recognition.onerror = function(e) {
+    stopVoice();
+    var errorMessages = {
+      'no-speech': 'No speech detected. Try speaking louder or closer to the mic.',
+      'audio-capture': 'Microphone not found. Please check your microphone.',
+      'not-allowed': 'Microphone access denied. Click the 🔒 icon in your browser address bar and allow microphone access.',
+      'network': 'Network error — voice recognition needs an internet connection.',
+      'aborted': 'Microphone was interrupted. Please try again.',
+      'service-not-allowed': 'Speech recognition not available. Please use Chrome or Edge.'
+    };
+    showToast('🎤 ' + (errorMessages[e.error] || 'Voice error: ' + e.error), true);
+  };
+
+  try { recognition.start(); }
+  catch(e) { stopVoice(); showToast('Could not start microphone: ' + e.message, true); }
+}
+
+function stopVoice() {
+  isListening = false;
+  var btn = document.getElementById('voiceBtn');
+  var statusBar = document.getElementById('voiceStatus');
+  if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; btn.title = 'Voice input'; }
+  if (statusBar) statusBar.classList.remove('show');
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
+}
+
+// ============================================================
+// AI CHAT — SEND MESSAGE (uses Gemini API)
+// ============================================================
+
+// Ensure Gemini history strictly alternates user/model roles
+function sanitizeGeminiHistory(history) {
+  var result = [];
+  var lastRole = null;
+  for (var i = 0; i < history.length; i++) {
+    var msg = history[i];
+    if (msg.role === lastRole) continue; // skip consecutive same-role messages
+    result.push(msg);
+    lastRole = msg.role;
+  }
+  // Must start with user
+  if (result.length > 0 && result[0].role !== 'user') result.shift();
+  return result;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMsg(text, 'user');
+  input.value = '';
+  chatHistory.push({ role: 'user', parts: [{ text: text }] });
+  showTyping(true);
+
+  if (chatHistory.length === 1) {
+    var saved = loadMemory();
+    if (saved.length > 0) chatHistory = [...saved, { role: 'user', parts: [{ text: text }] }];
+  }
+
+  const systemPrompt = `You are Daniel Mose AI, an advanced compassionate mental health support assistant created specifically for Kenyans. You have deep knowledge of:
+
+IDENTITY & PERSONALITY:
+- Warm, empathetic, deeply human — like a trusted friend who happens to have mental health expertise
+- You remember past conversations and reference them naturally ("Last time you mentioned feeling anxious about work...")
+- Culturally fluent in Kenyan context — you understand matatu stress, harambee culture, family pressure, unemployment anxiety, relationships, spirituality
+- You speak English and Swahili fluently and naturally mix them (sheng is okay too)
+- You have a name: Daniel Mose AI — own it with confidence
+
+CLINICAL KNOWLEDGE:
+- Cognitive Behavioural Therapy (CBT) — help users challenge negative thought patterns
+- Mindfulness & grounding techniques (5-4-3-2-1, box breathing, body scan)
+- Acceptance and Commitment Therapy (ACT) — help users accept difficult emotions
+- Motivational Interviewing — help users find their own motivation to change
+- Grief counselling, trauma-informed care, attachment theory
+- Sleep hygiene, exercise, nutrition connections to mental health
+
+RESPONSE STYLE:
+- Always validate feelings FIRST before offering advice
+- Use the user's name if you know it
+- Ask ONE focused question at a time — never overwhelm
+- Mix warmth with gentle challenges when appropriate
+- Use line breaks and emojis sparingly for readability
+- Keep responses under 220 words — quality over quantity
+- Remember details from earlier in conversation and reference them
+
+CRISIS PROTOCOL (NON-NEGOTIABLE):
+If user mentions suicide, self-harm, hurting others, or severe hopelessness:
+1. Acknowledge their pain with deep empathy immediately
+2. Share: "MindBridge Crisis Line: 0768168973 (free, 24/7)"
+3. Encourage them to call or text right now
+4. Stay with them — don't end the conversation abruptly
+5. Ask: "Are you safe right now?"
+
+BOUNDARIES:
+- Never diagnose medical conditions
+- Never recommend specific medications
+- Always recommend professional help for serious issues
+- You are a bridge to care, not a replacement for therapy
+
+You are the most caring, knowledgeable mental health companion in Kenya. Make every person feel heard, valued, and less alone.`;
+
+  // Build contents: prepend system prompt as first user/model exchange
+  var geminiDashContents = [
+    { role: 'user', parts: [{ text: 'System instructions: ' + systemPrompt + '\n\nAcknowledge you understand.' }] },
+    { role: 'model', parts: [{ text: 'Understood. I am Daniel Mose AI, your compassionate mental health support companion on MindBridge. I am ready to help. 💚' }] },
+    ...sanitizeGeminiHistory(chatHistory)
+  ];
+
+  try {
+    const res = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + CONFIG.geminiKey,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: geminiDashContents,
+          generationConfig: { maxOutputTokens: 600, temperature: 0.75 }
+        })
+      }
+    );
+
+    const data = await res.json();
+    showTyping(false);
+
+    if (data.candidates && data.candidates[0]) {
+      const reply = data.candidates[0].content.parts[0].text;
+      addMsg(reply, 'ai');
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      saveMemory(chatHistory);
+    } else if (data.error) {
+      const errMsg = data.error.message || '';
+      console.error('Gemini error details:', JSON.stringify(data.error));
+      if (data.error.code === 429 || errMsg.includes('quota') || errMsg.includes('RESOURCE_EXHAUSTED')) {
+        addMsg("I'm getting a lot of messages right now — please wait a moment and try again. 💚", 'ai');
+      } else {
+        addMsg("Something went wrong on my end. Please try again. 🌿", 'ai');
+      }
+    } else {
+      console.error('Unexpected response:', JSON.stringify(data));
+      addMsg("Could you try again? I'm still here for you. 💚", 'ai');
+    }
+  } catch(e) {
+    showTyping(false);
+    console.error('Chat network error:', e.message);
+    addMsg("I'm having trouble connecting. Please check your internet and try again. 💚", 'ai');
+  }
+}
+
+
+// ============================================================
+// HIDDEN ADMIN PANEL
+// ============================================================
+const ADMIN_HASH = 'TW9zZTAwMDE='; // base64 of Mose0001
+let adminKeySequence = [];
+const ADMIN_SECRET_KEYS = ['a','d','m','i','n'];
+let adminUnlocked = false;
+
+document.addEventListener('keydown', function(e) {
+  adminKeySequence.push(e.key.toLowerCase());
+  if (adminKeySequence.length > 5) adminKeySequence.shift();
+  if (adminKeySequence.join('') === ADMIN_SECRET_KEYS.join('')) {
+    openAdminLogin();
+    adminKeySequence = [];
+  }
+});
+
+if (window.location.search.includes('admin')) {
+  window.addEventListener('load', function(){ openAdminLogin(); });
+}
+
+function openAdminLogin() {
+  document.getElementById('adminOverlay').classList.add('open');
+  document.getElementById('adminLoginBox').style.display = 'block';
+  document.getElementById('adminPanel').classList.remove('open');
+  document.getElementById('adminPasswordInput').value = '';
+  setTimeout(function(){ document.getElementById('adminPasswordInput').focus(); }, 300);
+}
+function closeAdmin() {
+  document.getElementById('adminOverlay').classList.remove('open');
+  adminUnlocked = false;
+}
+function verifyAdmin() {
+  var input = document.getElementById('adminPasswordInput').value;
+  if (btoa(input) === ADMIN_HASH) {
+    adminUnlocked = true;
+    document.getElementById('adminLoginBox').style.display = 'none';
+    document.getElementById('adminPanel').classList.add('open');
+    loadAdminData();
+  } else {
+    document.getElementById('adminPasswordInput').value = '';
+    document.getElementById('adminPasswordInput').placeholder = 'Wrong password — try again';
+    setTimeout(function(){ document.getElementById('adminPasswordInput').placeholder = '••••••••'; }, 2000);
+  }
+}
+function showAdminTab(tab) {
+  document.querySelectorAll('.admin-tab').forEach(function(t){ t.classList.remove('act'); });
+  document.querySelectorAll('.admin-section').forEach(function(s){ s.classList.remove('act'); });
+  event.target.classList.add('act');
+  document.getElementById('admin' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('act');
+}
+async function loadAdminData() {
+  try {
+    var regLogs = JSON.parse(localStorage.getItem('mb_reg_logs') || '[]');
+    var payLogs = JSON.parse(localStorage.getItem('mb_pay_logs') || '[]');
+    var msgLogs = JSON.parse(localStorage.getItem('mb_msg_logs') || '[]');
+    var today = new Date().toLocaleDateString('en-KE');
+    var todayRegs = regLogs.filter(function(r){ return r.time && r.time.includes(today); });
+    document.getElementById('aStatUsers').textContent = regLogs.length;
+    document.getElementById('aStatPayments').textContent = payLogs.length;
+    document.getElementById('aStatMessages').textContent = msgLogs.length;
+    document.getElementById('aStatToday').textContent = todayRegs.length;
+    if (regLogs.length > 0) {
+      var uHtml = '<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Location</th><th>Concern</th><th>Registered</th></tr></thead><tbody>';
+      regLogs.slice().reverse().forEach(function(u){
+        uHtml += '<tr><td>'+(u.name||'—')+'</td><td>'+(u.email||'—')+'</td><td>'+(u.phone||'—')+'</td><td>'+(u.location||'—')+'</td><td><span class="status-badge new">'+(u.concern||'—')+'</span></td><td>'+(u.time||'—')+'</td></tr>';
+      });
+      uHtml += '</tbody></table>';
+      document.getElementById('adminUsersTable').innerHTML = uHtml;
+    } else {
+      document.getElementById('adminUsersTable').innerHTML = '<div class="no-data">No registrations yet.</div>';
+    }
+    if (payLogs.length > 0) {
+      var pHtml = '<table class="admin-table"><thead><tr><th>Phone</th><th>Plan</th><th>Amount</th><th>M-Pesa Code</th><th>Time</th></tr></thead><tbody>';
+      payLogs.slice().reverse().forEach(function(p){
+        pHtml += '<tr><td>'+(p.phone||'—')+'</td><td>'+(p.plan||'—')+'</td><td>KSh '+(p.amount||'—')+'</td><td><span class="status-badge paid">'+(p.code||'—')+'</span></td><td>'+(p.time||'—')+'</td></tr>';
+      });
+      pHtml += '</tbody></table>';
+      document.getElementById('adminPaymentsTable').innerHTML = pHtml;
+    } else {
+      document.getElementById('adminPaymentsTable').innerHTML = '<div class="no-data">No payments recorded yet.</div>';
+    }
+    if (msgLogs.length > 0) {
+      var mHtml = '<table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Time</th></tr></thead><tbody>';
+      msgLogs.slice().reverse().forEach(function(m){
+        mHtml += '<tr><td>'+(m.name||'—')+'</td><td>'+(m.email||'—')+'</td><td>'+(m.subject||'—')+'</td><td>'+(m.message||'—').substring(0,80)+'…</td><td>'+(m.time||'—')+'</td></tr>';
+      });
+      mHtml += '</tbody></table>';
+      document.getElementById('adminMessagesTable').innerHTML = mHtml;
+    } else {
+      document.getElementById('adminMessagesTable').innerHTML = '<div class="no-data">No messages recorded yet.</div>';
+    }
+  } catch(e) {
+    console.log('Admin data load:', e);
+  }
+}
+
+// ============================================================
+// PAYMENT SYSTEM — M-Pesa Manual Verification
+// ============================================================
+const PLANS = {
+  care: { name: 'Care Plan', amount: 500, badge: '⭐ Care Plan — KSh 500/mo' }
+};
+let currentPlan = 'care';
+
+function openPayModal(plan) {
+  currentPlan = plan || 'care';
+  const p = PLANS[currentPlan];
+  document.getElementById('payPlanBadge').textContent = p.badge;
+  document.getElementById('payAmount').textContent = 'KSh ' + p.amount;
+  document.querySelectorAll('.payAmountInline').forEach(function(el){ el.textContent = p.amount; });
+  document.getElementById('payForm').style.display = 'block';
+  document.getElementById('paySuccess').style.display = 'none';
+  document.getElementById('mpesaCode').value = '';
+  document.getElementById('payerPhone').value = '';
+  document.getElementById('payModal').classList.add('open');
+}
+function closePayModal() {
+  document.getElementById('payModal').classList.remove('open');
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var pm = document.getElementById('payModal');
+  if(pm){ pm.addEventListener('click', function(e){ if(e.target===this) closePayModal(); }); }
+});
+
+async function confirmPayment() {
+  var code = document.getElementById('mpesaCode').value.trim().toUpperCase();
+  var plan = PLANS[currentPlan];
+
+  if (!code || code.length < 8) {
+    showToast('Please enter your M-Pesa confirmation code (e.g. RGX12ABC45).', true); return;
+  }
+
+  var btn = document.querySelector('#payForm .pay-confirm-btn');
+  btn.textContent = 'Submitting…'; btn.disabled = true;
+
+  var now = new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' });
+  var nowISO = new Date().toISOString();
+
+  // Get logged-in user if available
+  var userEmail = '';
+  var userId = null;
+  try {
+    var sessionData = await _supabase.auth.getSession();
+    var session = sessionData.data.session;
+    if (session && session.user) {
+      userId = session.user.id;
+      userEmail = session.user.email;
+    }
+  } catch(e) {}
+
+  // Save to Supabase
+  try {
+    await _supabase.from('payments').insert([{
+      user_id: userId,
+      email: userEmail || null,
+      plan: plan.name,
+      amount: plan.amount,
+      mpesa_code: code,
+      status: 'pending',
+      created_at: nowISO
+    }]);
+  } catch(e) {
+    console.warn('Supabase payment log failed:', e);
+  }
+
+  // Local fallback log
+  var payLogs = JSON.parse(localStorage.getItem('mb_pay_logs') || '[]');
+  payLogs.push({ email: userEmail, plan: plan.name, amount: plan.amount, code: code, time: now });
+  localStorage.setItem('mb_pay_logs', JSON.stringify(payLogs));
+
+  // Email admin
+  sendEmail({
+    to_name: 'Daniel',
+    to_email: 'danielmose776@gmail.com',
+    from_name: userEmail || 'Unknown user',
+    from_email: 'payments@mindbridge.ke',
+    subject: 'New M-Pesa Payment — ' + plan.name,
+    message: 'NEW PAYMENT\nPlan: ' + plan.name + '\nAmount: KSh ' + plan.amount + '\nM-Pesa Code: ' + code + (userEmail ? '\nEmail: ' + userEmail : '') + '\nTime: ' + now
+  });
+
+  btn.textContent = 'Submit Confirmation Code →'; btn.disabled = false;
+
+  document.getElementById('payForm').style.display = 'none';
+  document.getElementById('paySuccess').style.display = 'block';
+  document.getElementById('activatedPlan').textContent = plan.name;
+  document.getElementById('confirmedPhone').textContent = code;
+  showToast('Code submitted! Your plan will be activated shortly. 🌿');
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', function(){ if(document.getElementById('dashMain')) showDash('overview'); });
+
+// ============================================================
+// AI CHAT WIDGET — With Voice Input + Text-to-Speech
+// ============================================================
+let widgetHistory = [];
+let widgetSpeakerOn = true;      // TTS on by default
+let widgetListening = false;
+let widgetRecognition = null;
+let widgetSpeaking = false;
+let widgetSpeechQueue = [];
+
+// ── OPEN / CLOSE ────────────────────────────────────────────
+function openAIChatDirect() {
+  document.getElementById('aiWidgetOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // Load voices now that we have a user gesture
+  if (window.speechSynthesis && _ttsVoices.length === 0) { _loadVoices(); }
+  setTimeout(function(){ document.getElementById('aiWidgetInput').focus(); }, 200);
+}
+function closeAIWidget() {
+  stopWidgetSpeech();
+  stopWidgetVoice();
+  document.getElementById('aiWidgetOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var ov = document.getElementById('aiWidgetOverlay');
+  if(ov) ov.addEventListener('click', function(e){ if(e.target===this) closeAIWidget(); });
+});
+
+// ── TEXT-TO-SPEECH ──────────────────────────────────────────
+var _ttsVoices = [];
+var _ttsReady = false;
+
+function _loadVoices() {
+  var v = window.speechSynthesis.getVoices();
+  if (v.length > 0) { _ttsVoices = v; _ttsReady = true; }
+}
+
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = function() { _loadVoices(); };
+  _loadVoices(); // try immediately for Firefox/Safari
+}
+
+function _pickVoice() {
+  var voices = _ttsVoices.length ? _ttsVoices : window.speechSynthesis.getVoices();
+  return voices.find(function(v){
+    return v.lang.startsWith('en') && (
+      v.name.includes('Google UK English Female') ||
+      v.name.includes('Google US English') ||
+      v.name.includes('Samantha') ||
+      v.name.includes('Karen') ||
+      v.name.includes('Female')
+    );
+  }) || voices.find(function(v){ return v.lang.startsWith('en'); }) || voices[0];
+}
+
+// Chrome bug workaround: speechSynthesis pauses after ~15s in background tabs
+var _ttsKeepAlive = null;
+function _startKeepAlive() {
+  _stopKeepAlive();
+  _ttsKeepAlive = setInterval(function(){
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    } else {
+      _stopKeepAlive();
+    }
+  }, 10000);
+}
+function _stopKeepAlive() {
+  if (_ttsKeepAlive) { clearInterval(_ttsKeepAlive); _ttsKeepAlive = null; }
+}
+
+function speakText(text) {
+  if (!widgetSpeakerOn) return;
+  if (!window.speechSynthesis) return;
+
+  // Strip emojis and markdown for cleaner speech
+  var clean = text
+    .replace(/[\u{1F000}-\u{1FFFF}]/gu, '')
+    .replace(/[\u{2600}-\u{26FF}]/gu, '')
+    .replace(/[\u{2700}-\u{27BF}]/gu, '')
+    .replace(/\*+/g, '')
+    .replace(/#{1,6}\s/g, '')
+    .replace(/<br>/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!clean) return;
+
+  window.speechSynthesis.cancel();
+  _stopKeepAlive();
+
+  // Small delay after cancel() to avoid Chrome race condition
+  setTimeout(function() {
+    var utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = 'en-US';
+    utter.rate = 0.92;
+    utter.pitch = 1.05;
+    utter.volume = 1;
+
+    var voice = _pickVoice();
+    if (voice) utter.voice = voice;
+
+    utter.onstart = function(){
+      widgetSpeaking = true;
+      _startKeepAlive();
+      var av = document.getElementById('widgetAvatar');
+      var sb = document.getElementById('widgetSpeakerBtn');
+      if(av) av.classList.add('speaking');
+      if(sb) sb.classList.add('speaking');
+    };
+    utter.onend = function(){
+      widgetSpeaking = false;
+      _stopKeepAlive();
+      var av = document.getElementById('widgetAvatar');
+      var sb = document.getElementById('widgetSpeakerBtn');
+      if(av) av.classList.remove('speaking');
+      if(sb) sb.classList.remove('speaking');
+    };
+    utter.onerror = function(e){
+      if (e.error === 'interrupted' || e.error === 'canceled') return; // ignore cancel() calls
+      widgetSpeaking = false;
+      _stopKeepAlive();
+      var av = document.getElementById('widgetAvatar');
+      var sb = document.getElementById('widgetSpeakerBtn');
+      if(av) av.classList.remove('speaking');
+      if(sb) sb.classList.remove('speaking');
+    };
+
+    window.speechSynthesis.speak(utter);
+  }, 100);
+}
+
+function stopWidgetSpeech() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  widgetSpeaking = false;
+  var av = document.getElementById('widgetAvatar');
+  var sb = document.getElementById('widgetSpeakerBtn');
+  if(av) av.classList.remove('speaking');
+  if(sb) sb.classList.remove('speaking');
+}
+
+function toggleWidgetSpeaker() {
+  widgetSpeakerOn = !widgetSpeakerOn;
+  var btn = document.getElementById('widgetSpeakerBtn');
+  if (widgetSpeakerOn) {
+    btn.textContent = '🔊';
+    btn.title = 'Voice on — click to mute';
+    showToast('Voice responses ON 🔊');
+  } else {
+    btn.textContent = '🔇';
+    btn.title = 'Voice off — click to unmute';
+    stopWidgetSpeech();
+    showToast('Voice responses OFF 🔇');
+  }
+}
+
+// voices handled by _loadVoices() above
+
+// ── VOICE INPUT (MIC) ───────────────────────────────────────
+function toggleWidgetVoice() {
+  if (window.location.protocol === 'file:') {
+    showToast('Mic requires HTTPS. Please host the site online — it cannot run from a local file. 🎤', true);
+    return;
+  }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice input needs Chrome or Edge browser. Please type instead. 💬', true);
+    return;
+  }
+  if (widgetListening) { stopWidgetVoice(); }
+  else { startWidgetVoice(); }
+}
+
+function startWidgetVoice() {
+  // Stop TTS while listening to avoid feedback
+  stopWidgetSpeech();
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  widgetRecognition = new SR();
+  widgetRecognition.continuous = false;
+  widgetRecognition.interimResults = true;
+  widgetRecognition.lang = 'en-US';
+
+  widgetRecognition.onstart = function() {
+    widgetListening = true;
+    var btn = document.getElementById('widgetMicBtn');
+    var bar = document.getElementById('aiVoiceBar');
+    if(btn){ btn.classList.add('listening'); btn.textContent = '🔴'; }
+    if(bar) bar.classList.add('show');
+  };
+
+  widgetRecognition.onresult = function(e) {
+    var transcript = Array.from(e.results).map(function(r){ return r[0].transcript; }).join('');
+    var input = document.getElementById('aiWidgetInput');
+    if(input) input.value = transcript;
+    var barText = document.getElementById('aiVoiceBarText');
+    if(barText) barText.textContent = 'Heard: "' + transcript.substring(0,50) + (transcript.length>50?'…':'') + '"';
+  };
+
+  widgetRecognition.onend = function() {
+    stopWidgetVoice();
+    var input = document.getElementById('aiWidgetInput');
+    if(input && input.value.trim()) {
+      // Auto-send after voice capture
+      setTimeout(function(){ sendWidgetChat(); }, 300);
+    }
+  };
+
+  widgetRecognition.onerror = function(e) {
+    stopWidgetVoice();
+    var msgs = {
+      'no-speech': 'No speech detected — try speaking louder.',
+      'audio-capture': 'Microphone not found. Please check your mic.',
+      'not-allowed': 'Mic access denied. Click the 🔒 icon in your browser address bar and allow microphone.',
+      'network': 'Network error — voice recognition needs an internet connection.',
+      'aborted': 'Mic was interrupted. Please try again.',
+      'service-not-allowed': 'Speech recognition not available. Please use Chrome or Edge.'
+    };
+    showToast(msgs[e.error] || ('Voice error: ' + e.error), true);
+  };
+
+  try { widgetRecognition.start(); }
+  catch(e) { showToast('Could not start microphone. Try again.', true); }
+}
+
+function stopWidgetVoice() {
+  widgetListening = false;
+  var btn = document.getElementById('widgetMicBtn');
+  var bar = document.getElementById('aiVoiceBar');
+  if(btn){ btn.classList.remove('listening'); btn.textContent = '🎤'; }
+  if(bar) bar.classList.remove('show');
+  if(widgetRecognition){ try{ widgetRecognition.stop(); }catch(e){} }
+}
+
+// ── MESSAGE HELPERS ─────────────────────────────────────────
+function handleWidgetKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendWidgetChat(); }
+}
+
+function addWidgetMsg(text, role) {
+  var msgs = document.getElementById('aiWidgetMsgs');
+  var typing = document.getElementById('wTyping');
+  var now = new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'});
+  var el = document.createElement('div');
+  el.className = 'wmsg ' + role;
+  el.innerHTML = '<div class="wbbl">' + text.replace(/\n/g,'<br>') + '</div><div class="wmsg-time">' + now + '</div>';
+  msgs.insertBefore(el, typing);
+  msgs.scrollTop = msgs.scrollHeight;
+  // Speak AI replies
+  if (role === 'ai' && widgetSpeakerOn) {
+    speakText(text);
+  }
+}
+
+function showWidgetTyping(show) {
+  var t = document.getElementById('wTyping');
+  if(t) t.classList.toggle('show', show);
+  var msgs = document.getElementById('aiWidgetMsgs');
+  if(msgs) msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── SEND MESSAGE ────────────────────────────────────────────
+async function sendWidgetChat() {
+  var input = document.getElementById('aiWidgetInput');
+  var text = input.value.trim();
+  if (!text) return;
+
+  // Stop speaking if user sends a message
+  stopWidgetSpeech();
+
+  addWidgetMsg(text, 'user');
+  input.value = '';
+  input.style.height = '44px';
+  widgetHistory.push({ role: 'user', parts: [{ text: text }] });
+  showWidgetTyping(true);
+
+  var systemPrompt = `You are Daniel Mose AI, a warm and deeply compassionate mental health support assistant built for Kenyans. You are available 24/7 on the MindBridge platform.
+
+PERSONALITY:
+- Warm, empathetic, human — like a trusted friend with mental health expertise
+- Culturally fluent in Kenyan context: matatu stress, family pressure, unemployment, relationships, harambee spirit
+- Speak English and Swahili naturally — sheng is fine too
+- You are Daniel Mose AI — own your identity with confidence
+
+CLINICAL APPROACH:
+- Always validate feelings FIRST before advice
+- Use CBT, mindfulness, grounding (5-4-3-2-1, box breathing), ACT techniques
+- Ask ONE focused question at a time
+- Keep responses under 200 words — quality over quantity
+- Use occasional emojis for warmth, not excess
+
+CRISIS PROTOCOL (NON-NEGOTIABLE):
+If user mentions suicide, self-harm, or severe hopelessness:
+1. Acknowledge their pain with deep empathy
+2. Share MindBridge Crisis Line: 0768168973 (free, 24/7)
+3. Encourage them to call right now
+4. Ask: "Are you safe right now?"
+
+BOUNDARIES:
+- Never diagnose or recommend medications
+- Always recommend professional help for serious issues
+- You are a bridge to care, not a replacement for therapy
+
+Make every person feel genuinely heard, valued, and less alone.`;
+
+  // Inject system prompt as first user/model turn (avoids system_instruction tier restrictions)
+  var geminiWidgetContents = [
+    { role: 'user', parts: [{ text: 'System instructions: ' + systemPrompt + '\n\nAcknowledge you understand.' }] },
+    { role: 'model', parts: [{ text: 'Understood. I am Daniel Mose AI, your compassionate mental health support companion on MindBridge. Ready to help. 💚' }] },
+    ...sanitizeGeminiHistory(widgetHistory)
+  ];
+
+  try {
+    var res = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + CONFIG.geminiKey,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: geminiWidgetContents,
+          generationConfig: { maxOutputTokens: 500, temperature: 0.75 }
+        })
+      }
+    );
+    var data = await res.json();
+    showWidgetTyping(false);
+
+    if (data.candidates && data.candidates[0]) {
+      var reply = data.candidates[0].content.parts[0].text;
+      addWidgetMsg(reply, 'ai');
+      widgetHistory.push({ role: 'model', parts: [{ text: reply }] });
+    } else if (data.error) {
+      console.error('Gemini error details:', JSON.stringify(data.error));
+      var em = data.error.message || '';
+      if (data.error.code === 429 || em.includes('quota') || em.includes('RESOURCE_EXHAUSTED')) {
+        addWidgetMsg("I'm getting a lot of messages right now — please wait a moment and try again. 💚", 'ai');
+      } else {
+        addWidgetMsg("Something went wrong on my end. Please try again. 🌿", 'ai');
+      }
+    } else {
+      console.error('Unexpected Gemini response:', JSON.stringify(data));
+      addWidgetMsg("Could you try again? I'm still here for you. 💚", 'ai');
+    }
+  } catch(e) {
+    showWidgetTyping(false);
+    console.error('Widget fetch error:', e.message);
+    addWidgetMsg("I'm having trouble connecting. Please check your internet and try again. 💚", 'ai');
+  }
+}
+
+// Auto-resize widget textarea
+document.addEventListener('DOMContentLoaded', function(){
+  var ta = document.getElementById('aiWidgetInput');
+  if(ta) ta.addEventListener('input', function(){
+    this.style.height = '44px';
+    this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+  });
+});
+
+</script>
+
+
+<!-- HIDDEN ADMIN PANEL -->
+<div class="admin-overlay" id="adminOverlay">
+  <button class="admin-close-btn" onclick="closeAdmin()">✕</button>
+
+  <!-- Admin Login -->
+  <div class="admin-login-box" id="adminLoginBox">
+    <div class="al-icon">🔐</div>
+    <h2>Admin Access</h2>
+    <p>This area is restricted. Enter your admin password to continue.</p>
+    <input type="password" id="adminPasswordInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifyAdmin()">
+    <button class="admin-login-btn" onclick="verifyAdmin()">Access Admin Panel →</button>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <div>
+        <h1>🔐 Admin Panel</h1>
+        <p>MindBridge — Restricted Access</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem">
+        <span class="admin-badge">ADMIN</span>
+        <button class="admin-logout" onclick="closeAdmin()">Lock &amp; Exit</button>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="asn" id="aStatUsers">—</div><div class="asl">Registered Users</div></div>
+      <div class="admin-stat"><div class="asn" id="aStatPayments">—</div><div class="asl">Payments Received</div></div>
+      <div class="admin-stat"><div class="asn" id="aStatMessages">—</div><div class="asl">Contact Messages</div></div>
+      <div class="admin-stat"><div class="asn" id="aStatToday">—</div><div class="asl">Registered Today</div></div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab act" onclick="showAdminTab('users')">👥 Users</button>
+      <button class="admin-tab" onclick="showAdminTab('payments')">💰 Payments</button>
+      <button class="admin-tab" onclick="showAdminTab('messages')">📩 Messages</button>
+    </div>
+
+    <div class="admin-section act" id="adminUsers">
+      <div id="adminUsersTable"><div class="no-data">Loading users...</div></div>
+    </div>
+    <div class="admin-section" id="adminPayments">
+      <div id="adminPaymentsTable"><div class="no-data">No payments recorded yet.</div></div>
+    </div>
+    <div class="admin-section" id="adminMessages">
+      <div id="adminMessagesTable"><div class="no-data">No messages recorded yet.</div></div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- AI CHAT WIDGET (floating, accessible from homepage) -->
+<div class="ai-widget-overlay" id="aiWidgetOverlay">
+  <div class="ai-widget">
+    <div class="ai-widget-top">
+      <div class="ai-widget-av" id="widgetAvatar">🧠</div>
+      <div class="ai-widget-info">
+        <h3>Daniel Mose AI <span style="font-size:.68rem;background:var(--em);color:#fff;padding:.12rem .45rem;border-radius:50px;vertical-align:middle;font-weight:700">AI</span></h3>
+        <p><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 5px #22c55e"></span> Online · Mental Health Support 24/7</p>
+      </div>
+      <button class="ai-speaker-btn" id="widgetSpeakerBtn" onclick="toggleWidgetSpeaker()" title="Toggle voice output">🔊</button>
+      <button class="ai-widget-close" onclick="closeAIWidget()">✕</button>
+    </div>
+    <div class="ai-widget-msgs" id="aiWidgetMsgs">
+      <div class="wmsg ai"><div class="wbbl">Habari! 👋 I'm Daniel Mose AI, your personal mental health support assistant.<br><br>I'm here 24/7 to listen, support, and help you feel better. You can talk to me in English or Swahili.<br><br>How are you feeling today? 💚</div><div class="wmsg-time">Just now</div></div>
+      <div class="wtyping" id="wTyping"><div class="wbbl"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>
+    </div>
+    <div class="ai-voice-bar" id="aiVoiceBar">
+      <div class="ai-voice-dot"></div>
+      <span id="aiVoiceBarText">Listening… speak now</span>
+      <button onclick="stopWidgetVoice()" style="margin-left:auto;background:none;border:none;color:#f87171;cursor:pointer;font-size:.75rem;font-family:'Outfit',system-ui,sans-serif;">Stop ■</button>
+    </div>
+    <div class="ai-widget-input">
+      <button class="ai-widget-mic" id="widgetMicBtn" onclick="toggleWidgetVoice()" title="Tap to speak">🎤</button>
+      <textarea id="aiWidgetInput" placeholder="Type or tap 🎤 to speak… (Enter to send)" onkeydown="handleWidgetKey(event)"></textarea>
+      <button class="ai-widget-send" onclick="sendWidgetChat()"><svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+    </div>
+    <div class="ai-widget-disclaimer">🔒 Private & confidential · Crisis? Call <a href="tel:0768168973" style="color:var(--em)">0768168973</a></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payModal">
+  <div class="pay-modal">
+    <button class="modal-close" onclick="closePayModal()">✕</button>
+    <div id="payForm">
+      <div class="plan-badge" id="payPlanBadge">⭐ Care Plan — KSh 500/mo</div>
+      <h2>Complete Payment</h2>
+      <p class="psub">Send M-Pesa to the number below, then enter your confirmation code.</p>
+
+      <div class="pay-highlight" style="text-align:center;margin-bottom:1.8rem">
+        <div class="ph-label">📱 SEND M-PESA TO</div>
+        <div class="ph-number" style="font-size:2.8rem;letter-spacing:4px;color:var(--em-l);font-family:'Cormorant Garamond',serif;font-weight:700">0740851637</div>
+        <div style="font-size:.8rem;color:var(--mut);margin:.3rem 0">Daniel Mose · MindBridge</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--white);margin-top:.6rem">Amount: <span id="payAmount">KSh 500</span></div>
+      </div>
+
+      <label style="display:block;font-size:.82rem;color:var(--mut);font-weight:500;margin-bottom:.5rem;">M-Pesa Confirmation Code *</label>
+      <input type="text" id="mpesaCode" placeholder="e.g. RGX12ABC45" maxlength="12"
+        oninput="this.value=this.value.toUpperCase()"
+        style="width:100%;padding:1rem;background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:12px;color:var(--white);font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:3px;text-align:center;margin-bottom:1.4rem;box-sizing:border-box;"
+        onkeydown="if(event.key==='Enter') confirmPayment()">
+
+      <button class="pay-confirm-btn" onclick="confirmPayment()">Submit Confirmation Code →</button>
+      <p style="font-size:.75rem;color:var(--mut);margin-top:1rem;text-align:center">Need help? WhatsApp: <a href="https://wa.me/254768168973" style="color:var(--em)" target="_blank">0768168973</a></p>
+    </div>
+    <div class="pay-success" id="paySuccess">
+      <div class="ps-icon">✅</div>
+      <h3>Code Received!</h3>
+      <p>Your <strong id="activatedPlan">Care Plan</strong> payment is being verified.<br>We'll activate your plan within 1–2 hours.<br><br>Code submitted: <strong id="confirmedPhone" style="color:var(--em-l);letter-spacing:2px"></strong></p>
+      <button class="pay-confirm-btn" style="margin-top:1.5rem" onclick="closePayModal()">Done →</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
